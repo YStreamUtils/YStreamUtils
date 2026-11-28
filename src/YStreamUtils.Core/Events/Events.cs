@@ -1,35 +1,37 @@
-﻿using System.Runtime.Serialization;
+﻿using System.Collections.Concurrent;
+using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using JetBrains.Annotations;
 using YStreamUtils.Core.Models;
-using YStreamUtils.Core.Services;
+using YStreamUtils.Core.Services.Stream;
 
 namespace YStreamUtils.Core.Events;
 
 public static class Events
 {
-    public static readonly Dictionary<string, Type> KnownTypeRegistry = new()
-    {
-        // APPLICATION EVENTS
-        { EventKey.All, typeof(object) },
-        { EventKey.ApplicationLog, typeof(string) },
-        { EventKey.PluginsChanged, typeof(EmptyStruct) },
-        { EventKey.LibraryChanged, typeof(EmptyStruct) },
-        
-        // STREAM EVENTS
-        { EventKey.StreamChatMessage, typeof(StreamEventEnvelope<StreamChatMessageEvent>) },
-        { EventKey.YoutubeSuperChat, typeof(StreamEventEnvelope<StreamSuperChatMessageEvent>) },
-        { EventKey.ManualInvoke, typeof(EmptyStruct) },
-        { EventKey.StreamDiscovered, typeof(StreamEventEnvelope<StreamDiscoveredEvent>) },
-        { EventKey.StreamRemoved, typeof(StreamEventEnvelope<StreamRemovedEvent>) },
-        { EventKey.StreamMetrics, typeof(StreamEventEnvelope<StreamMetricsEvent>) },
-        
-        //AUDIO EVENTS
-        { EventKey.AudioPlay, typeof(AudioPlayPayload) },
-        { EventKey.AudioSkip, typeof(AudioClipEventPayload) },
-        { EventKey.AudioClear, typeof(AudioClipEventPayload) },
-        { EventKey.AudioEnded, typeof(AudioClipEventPayload) },
-    };
+    public static readonly ConcurrentDictionary<string, Type> KnownTypeRegistry = new(
+        new Dictionary<string, Type>
+        {
+            // APPLICATION EVENTS
+            { EventKey.All, typeof(object) },
+            { EventKey.ApplicationLog, typeof(string) },
+            { EventKey.PluginsChanged, typeof(EmptyStruct) },
+            { EventKey.LibraryChanged, typeof(EmptyStruct) },
+            { EventKey.ManualInvoke, typeof(EmptyStruct) },
+            
+            // STREAM EVENTS
+            { EventKey.StreamChatMessage, typeof(StreamChatMessageEvent) },
+            { EventKey.YoutubeSuperChat, typeof(StreamSuperChatMessageEvent) },
+            { EventKey.StreamDiscovered, typeof(StreamDiscoveredEvent) },
+            { EventKey.StreamRemoved, typeof(StreamRemovedEvent) },
+            { EventKey.StreamMetrics, typeof(StreamMetricsEvent) },
+            
+            // AUDIO EVENTS
+            { EventKey.AudioPlay, typeof(AudioPlayPayload) },
+            { EventKey.AudioSkip, typeof(AudioClipEventPayload) },
+            { EventKey.AudioClear, typeof(AudioClipEventPayload) },
+            { EventKey.AudioEnded, typeof(AudioClipEventPayload) },
+        });
 }
 
 [UsedImplicitly]
@@ -40,23 +42,22 @@ public enum StreamEventName
     [EnumMember(Value = "cheer")] Cheer,
 }
 
-public interface IStreamEventData
-{
-}
+public interface IStreamEventData { }
 
-public record StreamEventEnvelope<T>
+public record StreamEventEnvelope<TSelf, TData>
+    where TSelf : StreamEventEnvelope<TSelf, TData>, new()
 {
     [UsedImplicitly]     
-    public required Platform Platform { get; init; }
+    public Platform Platform { get; init; }
 
     [UsedImplicitly] 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public required DateTime? Timestamp { get; init; }
+    public DateTime? Timestamp { get; init; }
 
     [UsedImplicitly]
-    public required T Data { get; init; }
+    public TData Data { get; init; } = default!;
 
-    public static StreamEventEnvelope<T> Create(Platform platform, T data) => new()
+    public static TSelf Create(Platform platform, TData data) => new()
     {
         Platform = platform,
         Timestamp = DateTime.UtcNow,
@@ -67,40 +68,43 @@ public record StreamEventEnvelope<T>
 public readonly record struct EmptyStruct : IStreamEventData;
 
 [UsedImplicitly]
+public readonly record struct BaseUserData(
+    string AuthorId,
+    string Author,
+    string? AuthorColor
+);
+
+[UsedImplicitly]
 public readonly record struct StreamDiscoveredEvent(StreamInfo StreamInfo) : IStreamEventData;
 
 [UsedImplicitly]
 public readonly record struct StreamRemovedEvent(StreamInfo StreamInfo) : IStreamEventData;
 
 [UsedImplicitly]
-public readonly record struct BaseUserData(
-    string AuthorId,
-    string Author,
-    string AuthorColor
-) : IStreamEventData;
-
-[UsedImplicitly]
-public readonly record struct StreamChatMessageEvent(
+public readonly record struct StreamChatMessageData(
     BaseUserData User,
     string MessageId,
     string Message,
     string LiveChatId
 ) : IStreamEventData;
+public record StreamChatMessageEvent : StreamEventEnvelope<StreamChatMessageEvent, StreamChatMessageData>;
 
 [UsedImplicitly]
-public readonly record struct StreamSuperChatMessageEvent(
+public readonly record struct StreamSuperChatMessageData(
     BaseUserData User,
     string MessageId,
     string Message,
     string LiveChatId,
     string Amount
 ) : IStreamEventData;
+public record StreamSuperChatMessageEvent : StreamEventEnvelope<StreamSuperChatMessageEvent, StreamSuperChatMessageData>;
 
 [UsedImplicitly]
-public readonly record struct StreamCheerMessageEvent(
+public readonly record struct StreamCheerMessageData(
     BaseUserData User,
     long Bits
 ) : IStreamEventData;
+public record StreamCheerMessageEvent : StreamEventEnvelope<StreamCheerMessageEvent, StreamCheerMessageData>;
 
 [UsedImplicitly]
 public readonly record struct StreamMetricsEvent(string VideoId, string Viewers) : IStreamEventData;

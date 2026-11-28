@@ -21,5 +21,5 @@ public class ScriptContext<T>(
     public object GetPlugin(Type type) => Plugins.GetRequiredService(type);
     
     public IServiceProvider Services { get; init; } = services;
-    public ILogger Logger => Services.GetRequiredService<ILoggerFactory>().CreateLogger(scriptName);
+    public ILogger Logger { get; init; } = services.GetRequiredService<ILoggerFactory>().CreateLogger(scriptName);
 }

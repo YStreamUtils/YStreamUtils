@@ -1,5 +1,4 @@
 ﻿using System.IO.Compression;
-using System.Net.Http.Json;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
@@ -22,7 +21,6 @@ namespace YStreamUtils.Core.Services;
 
 public class PluginService(
     ILogger<PluginService> logger,
-    ILoggerFactory loggerFactory,
     HttpClient httpClient,
     IDbContextFactory<AppDbContext> contextFactory,
     SettingsService settingsService,

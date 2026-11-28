@@ -5,58 +5,28 @@ namespace YStreamUtils.Core.Events;
 
 public class EventBus(ILogger<EventBus> logger) : IEventBus
 {
-    private readonly ConcurrentDictionary<string, List<Func<object, CancellationToken, Task>>> _handlers = new();
-    
-    private readonly List<Func<object, CancellationToken, Task>> _superHandlers = [];
-    private readonly Lock _superHandlersLock = new();
+    private const int MaxHistoryPerKey = 200;
 
-    private readonly ConcurrentDictionary<Delegate, Func<object, CancellationToken, Task>> _genericWrapperMap = new();
+    private readonly ConcurrentDictionary<string, TopicBucket> _topics = new();
+    private readonly TopicBucket _superTopic = new(MaxHistoryPerKey);
 
-    public Action Subscribe(string eventKey, Func<object, CancellationToken, Task> handler)
+    public Action Subscribe(string eventKey, Func<object, CancellationToken, Task> handler, bool replayHistory = false)
     {
-        if (eventKey == EventKey.All)
-        {
-            lock (_superHandlersLock)
-            {
-                _superHandlers.Add(handler);
-            }
-            return () => { lock (_superHandlersLock) { _superHandlers.Remove(handler); } };
-        }
+        var bucket = eventKey == EventKey.All
+            ? _superTopic
+            : _topics.GetOrAdd(eventKey, _ => new TopicBucket(MaxHistoryPerKey));
 
-        var currentHandlers = _handlers.GetOrAdd(eventKey, _ => []);
-        
-        lock (currentHandlers)
-        {
-            currentHandlers.Add(handler);
-        }
+        var snapshot = bucket.Subscribe(handler, replayHistory);
+        ReplaySnapshot(handler, snapshot);
 
-        return () =>
-        {
-            if (!_handlers.TryGetValue(eventKey, out var handlers)) return;
-            
-            lock (handlers)
-            {
-                handlers.Remove(handler);
-                if (handlers.Count == 0)
-                {
-                    _handlers.TryRemove(eventKey, out _);
-                }
-            }
-        };
+        return () => bucket.Unsubscribe(handler);
     }
 
-    public Action Subscribe<T>(string eventKey, Func<T, CancellationToken, Task> handler)
+    public Action Subscribe<T>(string eventKey, Func<T, CancellationToken, Task> handler, bool replayHistory = false)
     {
-        Func<object, CancellationToken, Task> wrappedHandler = (payload, token) => handler((T)payload, token);
-        _genericWrapperMap[handler] = wrappedHandler;
+        return Subscribe(eventKey, WrappedHandler, replayHistory);
 
-        var unsubscribeAction = Subscribe(eventKey, wrappedHandler);
-
-        return () =>
-        {
-            unsubscribeAction();
-            _genericWrapperMap.TryRemove(handler, out _);
-        };
+        Task WrappedHandler(object payload, CancellationToken token) => payload is T typed ? handler(typed, token) : Task.CompletedTask;
     }
 
     public async Task PublishAsync(string eventKey, object? payload, CancellationToken cancellationToken = default)
@@ -64,21 +34,14 @@ public class EventBus(ILogger<EventBus> logger) : IEventBus
         var fallbackPayload = payload ?? new EmptyStruct();
         List<Task> tasksToAwait = [];
 
-        List<Func<object, CancellationToken, Task>> superSnapshot;
-        lock (_superHandlersLock)
-        {
-            superSnapshot = [.. _superHandlers];
-        }
-        tasksToAwait.AddRange(superSnapshot.Select(handler => handler(fallbackPayload, cancellationToken)));
+        var superHandlers = _superTopic.RecordAndGetHandlers(fallbackPayload);
+        tasksToAwait.AddRange(superHandlers.Select(handler => handler(fallbackPayload, cancellationToken)));
 
-        if (_handlers.TryGetValue(eventKey, out var handlers))
+        if (eventKey != EventKey.All)
         {
-            List<Func<object, CancellationToken, Task>> regularSnapshot;
-            lock (handlers)
-            {
-                regularSnapshot = [.. handlers];
-            }
-            tasksToAwait.AddRange(regularSnapshot.Select(handler => handler(fallbackPayload, cancellationToken)));
+            var bucket = _topics.GetOrAdd(eventKey, _ => new TopicBucket(MaxHistoryPerKey));
+            var handlers = bucket.RecordAndGetHandlers(fallbackPayload);
+            tasksToAwait.AddRange(handlers.Select(handler => handler(fallbackPayload, cancellationToken)));
         }
 
         if (tasksToAwait.Count > 0)
@@ -91,6 +54,65 @@ public class EventBus(ILogger<EventBus> logger) : IEventBus
             {
                 logger.LogError(ex, "An error occurred while publishing event {EventKey}", eventKey);
                 throw;
+            }
+        }
+    }
+
+    private void ReplaySnapshot(Func<object, CancellationToken, Task> handler, object[] snapshot)
+    {
+        if (snapshot.Length == 0) return;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                foreach (var item in snapshot)
+                {
+                    await handler(item, CancellationToken.None);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "An error occurred while replaying event history");
+            }
+        });
+    }
+
+    private sealed class TopicBucket(int maxHistory)
+    {
+        private readonly Lock _lock = new();
+        private readonly List<Func<object, CancellationToken, Task>> _handlers = [];
+        private readonly Queue<object> _history = new(maxHistory);
+
+        public object[] Subscribe(Func<object, CancellationToken, Task> handler, bool replayHistory)
+        {
+            lock (_lock)
+            {
+                object[] snapshot = replayHistory && _history.Count > 0 ? [.. _history] : [];
+                _handlers.Add(handler);
+                return snapshot;
+            }
+        }
+
+        public void Unsubscribe(Func<object, CancellationToken, Task> handler)
+        {
+            lock (_lock)
+            {
+                _handlers.Remove(handler);
+            }
+        }
+
+        public List<Func<object, CancellationToken, Task>> RecordAndGetHandlers(object payload)
+        {
+            lock (_lock)
+            {
+                if (_history.Count >= maxHistory)
+                {
+                    _history.Dequeue();
+                }
+                _history.Enqueue(payload);
+
+                return [.. _handlers];
             }
         }
     }

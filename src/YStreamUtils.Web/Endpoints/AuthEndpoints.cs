@@ -71,7 +71,7 @@ public static class AuthEndpoints
                 return Results.BadRequest($"Please configure {platform} client credentials first.");
             }
 
-            var authService = serviceProvider.GetRequiredKeyedService<IAuthService>(platform);
+            var authService = serviceProvider.GetRequiredKeyedService<IPlatformAuthService>(platform);
 
             try
             {

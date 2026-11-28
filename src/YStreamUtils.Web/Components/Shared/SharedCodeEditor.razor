@@ -191,12 +191,12 @@
                 var model = await _editor?.GetModel()!;
                 if (model == null) return new CodeActionList { Actions = [] };
 
-                var startOffset = await model.GetOffsetAt(new Position
+                var startOffset = await model.GetOffsetAt(new BlazorMonaco.Position
                 {
                     LineNumber = range.StartLineNumber,
                     Column = range.StartColumn
                 });
-                var endOffset = await model.GetOffsetAt(new Position
+                var endOffset = await model.GetOffsetAt(new BlazorMonaco.Position
                 {
                     LineNumber = range.EndLineNumber,
                     Column = range.EndColumn

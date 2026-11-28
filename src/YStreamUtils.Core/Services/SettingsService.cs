@@ -8,7 +8,8 @@ public class SettingsService
 {
     private readonly ILogger<SettingsService> _logger;
     private readonly string _settingsPath;
-    private Settings _settings;
+    public Settings Settings { get; private set; }
+    public Action<Settings>? OnSettingsChanged { get; set; }
 
     private static Settings DefaultSettings => new()
     {
@@ -31,12 +32,12 @@ public class SettingsService
 
         try
         {
-            _settings = LoadSettings();
+            Settings = LoadSettings();
         }
         catch (Exception)
         {
-            _settings = DefaultSettings;
-            SaveSettings(_settings);
+            Settings = DefaultSettings;
+            SaveSettings(Settings);
         }
     }
 
@@ -78,7 +79,8 @@ public class SettingsService
             var jsonContent = JsonSerializer.Serialize(settings, Consts.IndentedSerializerOptions);
 
             File.WriteAllText(_settingsPath, jsonContent);
-            _settings = settings;
+            Settings = settings;
+            OnSettingsChanged?.Invoke(settings);
         }
         catch (Exception ex)
         {
@@ -89,6 +91,6 @@ public class SettingsService
 
     public Settings GetSettings()
     {
-        return _settings;
+        return Settings;
     }
 }

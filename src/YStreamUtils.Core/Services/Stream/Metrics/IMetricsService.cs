@@ -1,4 +1,4 @@
-﻿namespace YStreamUtils.Core.Services.Metrics;
+﻿namespace YStreamUtils.Core.Services.Stream.Metrics;
 
 public record struct StreamMetrics(string ViewerCount);
 public interface IMetricsService

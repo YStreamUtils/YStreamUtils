@@ -1,4 +1,4 @@
-﻿namespace YStreamUtils.Core.Services.Chat;
+﻿namespace YStreamUtils.Core.Services.Stream.Chat;
 
 public interface IChatService
 {

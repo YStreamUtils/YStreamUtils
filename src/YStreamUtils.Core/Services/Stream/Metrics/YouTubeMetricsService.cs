@@ -2,7 +2,7 @@
 using YStreamUtils.Core.Models;
 using YStreamUtils.Core.Services.YouTube;
 
-namespace YStreamUtils.Core.Services.Metrics;
+namespace YStreamUtils.Core.Services.Stream.Metrics;
 
 public class YouTubeMetricsService(
     ILogger<YouTubeMetricsService> logger,

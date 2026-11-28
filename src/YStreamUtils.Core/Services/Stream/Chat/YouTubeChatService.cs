@@ -8,15 +8,13 @@ using YStreamUtils.Core.Exceptions;
 using YStreamUtils.Core.Models;
 using YStreamUtils.Core.Services.YouTube;
 
-namespace YStreamUtils.Core.Services.Chat;
+namespace YStreamUtils.Core.Services.Stream.Chat;
 
 public class YouTubeChatService(
     IServiceProvider serviceProvider,
     IEventBus eventBus,
     ILogger<YouTubeChatService> logger) : IChatService
 {
-
-    private const Platform CurrentPlatform = Platform.YouTube;
     private async Task<string?> GetChatId(string videoId, CancellationToken token)
     {
         using var scope = serviceProvider.CreateScope();
@@ -103,15 +101,15 @@ public class YouTubeChatService(
                             case LiveChatMessageSnippet.Types.TypeWrapper.Types.Type.SuperChatEvent
                                 when message.Snippet.SuperChatDetails is not null:
                             {
-                                var superchatData = new StreamSuperChatMessageEvent(
+                                var superchatData = new StreamSuperChatMessageData(
                                     User: user,
                                     MessageId: messageId,
                                     Message: displayMessage,
                                     LiveChatId: chatId,
                                     Amount: message.Snippet.SuperChatDetails.AmountDisplayString ?? "0.00"
                                 );
-
-                                var envelope = StreamEventEnvelope<StreamSuperChatMessageEvent>.Create(
+                                
+                                var envelope = StreamSuperChatMessageEvent.Create(
                                     Platform.YouTube,
                                     superchatData
                                 );
@@ -123,14 +121,14 @@ public class YouTubeChatService(
                             case LiveChatMessageSnippet.Types.TypeWrapper.Types.Type.TextMessageEvent:
                             case LiveChatMessageSnippet.Types.TypeWrapper.Types.Type.MemberMilestoneChatEvent:
                             {
-                                var chatData = new StreamChatMessageEvent(
+                                var chatData = new StreamChatMessageData(
                                     User: user,
                                     MessageId: messageId,
                                     Message: displayMessage,
                                     LiveChatId: chatId
                                 );
 
-                                var envelope = StreamEventEnvelope<StreamChatMessageEvent>.Create(
+                                var envelope = StreamChatMessageEvent.Create(
                                     Platform.YouTube,
                                     chatData
                                 );
@@ -138,9 +136,6 @@ public class YouTubeChatService(
                                 await eventBus.PublishAsync(EventKey.StreamChatMessage, envelope, token);
                                 break;
                             }
-
-                            default:
-                                break;
                         }
                     }
                 }

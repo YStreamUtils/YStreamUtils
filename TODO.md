@@ -3,15 +3,31 @@
 ## Scripting
 
 - [x] Host Objects
-- [x] Javascript/Typescript
+- [x] Roslyn
 - [ ] Node Graph
 
 ## UI
 
 - [ ] Home Page
+
+
 - [ ] Stream/Live Page
+  - [ ] Chat Aggregation
+  - [ ] Stream Previews
+
+
 - [ ] Scripting Page
-- [x] Settings Page
+  - [ ] Save/Load
+  - [ ] Library
+
+
+- [ ] Plugins Page
+  - [ ] Current Plugins
+  - [ ] Available Plugins
+  - [ ] Plugin Settings
+
+
+- [ ] Settings Page
 
 ## Integrations
 

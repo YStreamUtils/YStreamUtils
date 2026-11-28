@@ -6,6 +6,5 @@ namespace YStreamUtils.Core.Models;
 public enum Platform
 {
     YouTube,
-    Twitch,
-    None
+    Twitch
 }

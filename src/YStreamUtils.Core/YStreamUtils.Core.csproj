@@ -1,42 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <InvariantGlobalization>true</InvariantGlobalization>
-        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="BlazorMonaco" Version="3.5.0" />
-        <PackageReference Include="Google.Apis.Auth" Version="1.76.0" />
-        <PackageReference Include="Google.Apis.YouTube.v3" Version="1.76.0.4262" />
-        <PackageReference Include="Google.Protobuf" Version="3.36.2" />
-        <PackageReference Include="Grpc.Net.Client" Version="2.84.0" />
-        <PackageReference Include="Grpc.Tools" Version="2.84.0">
+        <PackageReference Include="Google.Apis.Auth" Version="1.78.0" />
+        <PackageReference Include="Google.Apis.YouTube.v3" Version="1.78.0.4325" />
+        <PackageReference Include="Google.Protobuf" Version="3.37.0-rc3" />
+        <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
+        <PackageReference Include="Grpc.Tools" Version="2.86.0-pre1">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-        <PackageReference Include="Jint" Version="4.16.4" />
-        <PackageReference Include="JsonSchema.Net" Version="9.4.0" />
-        <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="10.0.12" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+        <PackageReference Include="JsonSchema.Net" Version="9.7.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
-        <PackageReference Include="NAudio" Version="3.4.0-preview.1" />
         <PackageReference Include="Reinforced.Typings" Version="1.6.7" />
         <PackageReference Include="SoundFlow" Version="1.4.2" />
-        <PackageReference Include="YScriptEngine.Lsp.Roslyn" Version="1.1.7-alpha" />
-        <PackageReference Include="YScriptEngine.Roslyn" Version="1.1.12-alpha" />
-        <PackageReference Include="YStreamUtils.SDK" Version="1.1.1-alpha" />
+        <PackageReference Include="YScriptEngine.Lsp.Roslyn" Version="1.1.8-alpha" />
+        <PackageReference Include="YScriptEngine.Roslyn" Version="1.1.13-alpha" />
+        <PackageReference Include="YStreamUtils.SDK" Version="1.1.2-alpha" />
     </ItemGroup>
 
     <ItemGroup>
@@ -55,6 +48,5 @@
         <DebugType>none</DebugType>
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
-
-
+    
 </Project>

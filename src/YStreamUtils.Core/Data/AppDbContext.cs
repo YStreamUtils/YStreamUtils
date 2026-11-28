@@ -1,16 +1,11 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+﻿using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using YStreamUtils.Core.Entities;
 
 namespace YStreamUtils.Core.Data;
 
-public class AppDbContext(
-    DbContextOptions options, 
-    IConfiguration configuration,
-    IDataProtectionProvider? provider = null,
-    ILogger<AppDbContext>? logger = null) 
+public class AppDbContext(DbContextOptions<AppDbContext> options)
     : DbContext(options)
 {
     public DbSet<UserScript> UserScripts => Set<UserScript>();
@@ -18,14 +13,4 @@ public class AppDbContext(
     public DbSet<OAuthToken> OAuthTokens => Set<OAuthToken>();
     public DbSet<Cache> Caches => Set<Cache>();
     public DbSet<PluginSettings> PluginSettings => Set<PluginSettings>();
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        base.OnConfiguring(optionsBuilder);
-        
-        if (provider != null && logger != null)
-        {
-            optionsBuilder.AddInterceptors(new DataProtectionInterceptor(logger, provider));
-        }
-    }
 }

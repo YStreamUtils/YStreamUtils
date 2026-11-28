@@ -6,7 +6,7 @@ namespace YStreamUtils.Core.Entities;
 public class OAuthConfig
 {
     [Key]
-    public Platform Platform { get; set; } = Platform.None;
+    public Platform Platform { get; set; }
 
     [Required]
     public string ClientId { get; set; } = string.Empty;

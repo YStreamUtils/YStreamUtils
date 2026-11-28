@@ -3,22 +3,23 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YStreamUtils.Core.Events;
 using YStreamUtils.Core.Models;
-using YStreamUtils.Core.Services.Chat;
-using YStreamUtils.Core.Services.Metrics;
+using YStreamUtils.Core.Services.Stream.Chat;
+using YStreamUtils.Core.Services.Stream.Metrics;
 
-namespace YStreamUtils.Core.Services;
+namespace YStreamUtils.Core.Services.Stream;
 
 public record struct StreamInfo(string StreamId, Platform Platform);
 public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<StreamMonitorService> logger, IEventBus eventBus)
 {
     
-    private readonly ConcurrentDictionary<StreamInfo, CancellationTokenSource> _activeSessions = new();
+    public readonly ConcurrentDictionary<StreamInfo, CancellationTokenSource> ActiveSessions = new();
+    public readonly ConcurrentDictionary<StreamInfo, string> ActiveSessionMetrics = new();
     
     public void UpdateActiveStreams(List<StreamInfo> currentLiveStreams)
     {
         var incomingStreamIds = currentLiveStreams.ToHashSet();
 
-        foreach (var activeId in _activeSessions.Keys)
+        foreach (var activeId in ActiveSessions.Keys)
         {
             if (!incomingStreamIds.Contains(activeId))
             {
@@ -26,7 +27,7 @@ public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<Stre
             }
         }
 
-        foreach (var stream in currentLiveStreams.Where(stream => !_activeSessions.ContainsKey(stream)))
+        foreach (var stream in currentLiveStreams.Where(stream => !ActiveSessions.ContainsKey(stream)))
         {
             StartMonitoring(stream);
         }
@@ -35,7 +36,7 @@ public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<Stre
     private void StartMonitoring(StreamInfo streamInfo)
     {
         var cts = new CancellationTokenSource();
-        if (!_activeSessions.TryAdd(streamInfo, cts)) return;
+        if (!ActiveSessions.TryAdd(streamInfo, cts)) return;
 
         logger.LogInformation("Starting chat and metrics monitoring for {Platform} stream: {StreamId}", streamInfo.Platform, streamInfo.StreamId);
 
@@ -43,45 +44,49 @@ public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<Stre
         
 
         Task.Run(() => chatService.StartChatStream(streamInfo.StreamId, cts.Token), cts.Token);
-        Task.Run(() => StartMetricsLoopAsync(streamInfo.StreamId, streamInfo.Platform, cts.Token), cts.Token);
+        Task.Run(() => StartMetricsLoopAsync(streamInfo, cts.Token), cts.Token);
 
-        var data = StreamEventEnvelope<StreamDiscoveredEvent>.Create(streamInfo.Platform, new StreamDiscoveredEvent(streamInfo));
-        eventBus.PublishAsync(EventKey.StreamDiscovered, data, cts.Token);
+        eventBus.PublishAsync(EventKey.StreamDiscovered, new StreamDiscoveredEvent(streamInfo), cts.Token);
     }
     
     private void StopMonitoring(StreamInfo streamInfo)
     {
-        if (!_activeSessions.TryRemove(streamInfo, out var cts)) return;
+        if (!ActiveSessions.TryRemove(streamInfo, out var cts)) return;
         
         logger.LogInformation("Stream {StreamId} went offline. Stopping monitoring tasks.", streamInfo.StreamId);
         cts.Cancel();
         cts.Dispose();
         
-        var data = StreamEventEnvelope<StreamRemovedEvent>.Create(streamInfo.Platform, new StreamRemovedEvent(streamInfo));
-        eventBus.PublishAsync(EventKey.StreamDiscovered, data, cts.Token);
+        eventBus.PublishAsync(EventKey.StreamDiscovered, new StreamRemovedEvent(streamInfo), cts.Token);
     }
 
-    private async Task StartMetricsLoopAsync(string streamId, Platform platform, CancellationToken ct)
+    private async Task StartMetricsLoopAsync(StreamInfo stream, CancellationToken ct)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
-        var metricsService = serviceProvider.GetRequiredKeyedService<IMetricsService>(platform);
         try
         {
             while (await timer.WaitForNextTickAsync(ct))
             {
                 try
                 {
-                    var metrics = await metricsService.GetMetrics(streamId, ct);
-                    var payload = StreamEventEnvelope<StreamMetricsEvent>.Create(platform, new StreamMetricsEvent(streamId, metrics.ViewerCount));
-                    await eventBus.PublishAsync(EventKey.StreamMetrics, payload, ct);
+                    await CollectMetricsForStream(stream, ct);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Error fetching metrics for stream {StreamId}", streamId);
+                    logger.LogError(ex, "Error fetching metrics for stream {StreamId}", stream.StreamId);
                 }
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    public async Task CollectMetricsForStream(StreamInfo stream, CancellationToken ct = default)
+    {
+        var metricsService = serviceProvider.GetRequiredKeyedService<IMetricsService>(stream.Platform);
+
+        var metrics = await metricsService.GetMetrics(stream.StreamId, ct);
+        ActiveSessionMetrics[stream] = metrics.ViewerCount;
+        await eventBus.PublishAsync(EventKey.StreamMetrics, new StreamMetricsEvent(stream.StreamId, metrics.ViewerCount), ct);
     }
 
     

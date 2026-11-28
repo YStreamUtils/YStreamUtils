@@ -6,7 +6,7 @@ using YStreamUtils.Core.Entities;
 
 namespace YStreamUtils.Core.Data;
 
-public class DataProtectionInterceptor(ILogger logger, IDataProtectionProvider provider)
+public class DataProtectionInterceptor(ILogger<DataProtectionInterceptor> logger, IDataProtectionProvider provider)
     : SaveChangesInterceptor, IMaterializationInterceptor
 {
     private readonly IDataProtector _protector = provider.CreateProtector("YStreamUtils.Core.OAuthConfig.Secrets.v1");

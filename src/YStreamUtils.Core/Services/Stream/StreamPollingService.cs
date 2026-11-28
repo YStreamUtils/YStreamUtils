@@ -4,9 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using YStreamUtils.Core.Data;
 using YStreamUtils.Core.Models;
-using YStreamUtils.Core.Services.Stream;
 
-namespace YStreamUtils.Core.Services;
+namespace YStreamUtils.Core.Services.Stream;
 
 public class StreamPollingService(
     ILogger<StreamPollingService> logger,
@@ -28,19 +27,7 @@ public class StreamPollingService(
             {
                 try
                 {
-                    logger.LogDebug("Polling for stream updates...");
-
-                    var context = await contextFactory.CreateDbContextAsync(stoppingToken);
-                    var configs = await context.OAuthConfigs.AsNoTracking().ToListAsync(stoppingToken);
-                    
-                    var allActiveStreams = new List<StreamInfo>();
-                    foreach (var config in configs)
-                    {
-                        var platformStreams = await DoPollingWorkAsync(config.Platform, stoppingToken);
-                        allActiveStreams.AddRange(platformStreams);
-                    }
-                    
-                    monitorService.UpdateActiveStreams(allActiveStreams);
+                    await PollForStreams(stoppingToken);
                 }
                 catch (Exception ex)
                 {
@@ -52,6 +39,23 @@ public class StreamPollingService(
         {
             logger.LogInformation("Stream Polling Service is stopping due to cancellation request.");
         }
+    }
+
+    public async Task PollForStreams(CancellationToken stoppingToken = default)
+    {
+        logger.LogDebug("Polling for stream updates...");
+
+        var context = await contextFactory.CreateDbContextAsync(stoppingToken);
+        var configs = await context.OAuthConfigs.AsNoTracking().ToListAsync(stoppingToken);
+                    
+        var allActiveStreams = new List<StreamInfo>();
+        foreach (var config in configs)
+        {
+            var platformStreams = await DoPollingWorkAsync(config.Platform, stoppingToken);
+            allActiveStreams.AddRange(platformStreams);
+        }
+                    
+        monitorService.UpdateActiveStreams(allActiveStreams);
     }
 
     private async Task<List<StreamInfo>> DoPollingWorkAsync(Platform platform, CancellationToken cancellationToken)

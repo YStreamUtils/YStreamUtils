@@ -2,12 +2,16 @@ using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Scripting;
 using Microsoft.EntityFrameworkCore;
+using MudBlazor;
+using MudBlazor.Services;
 using YScriptEngine.Lsp.Roslyn;
 using YScriptEngine.Roslyn;
 using YStreamUtils.Core.Data;
 using YStreamUtils.Core.Events;
 using YStreamUtils.Core.Models;
 using YStreamUtils.Core.Services;
+using YStreamUtils.Core.Services.Scripting;
+using YStreamUtils.SDK.Plugin;
 using YStreamUtils.Web.Components;
 using YStreamUtils.Web.Extensions;
 
@@ -15,64 +19,6 @@ var builder = WebApplication.CreateBuilder();
 
 builder.AddYStreamUtils();
 
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents(options => { options.DetailedErrors = true; });
-
-builder.Services.AddSingleton<RoslynLspProvider>();
-builder.Services.AddSingleton<RoslynScriptCompiler>();
-
-builder.Services.AddSingleton<AudioPlaybackService>();
-builder.Services.AddHostedService<AudioPlaybackService>(sp => sp.GetRequiredService<AudioPlaybackService>());
-
-builder.Services.AddSingleton<UserLibraryService>();
-
-builder.Services.AddTransient<ScriptOptions>(sp =>
-{
-    var options = Consts.DefaultScriptOptions.Value;
-
-    var pluginService = sp.GetRequiredService<PluginService>();
-    var activePlugins = pluginService.GetActivePlugins();
-    if (activePlugins.Count > 0)
-    {
-        var pluginAssemblies = activePlugins.Values
-            .Select(p => p.PluginType.Assembly)
-            .Distinct()
-            .ToArray();
-
-        var allPluginContextAssemblies = pluginAssemblies
-            .Select(AssemblyLoadContext.GetLoadContext)
-            .Where(alc => alc != null && alc != AssemblyLoadContext.Default)
-            .Distinct()
-            .SelectMany(alc => alc!.Assemblies)
-            .Concat(pluginAssemblies)
-            .Where(ass => !ass.IsDynamic && !string.IsNullOrEmpty(ass.Location))
-            .DistinctBy(ass => ass.Location)
-            .ToArray();
-
-        var pluginReferences = allPluginContextAssemblies
-            .Select(ass => MetadataReference.CreateFromFile(ass.Location));
-
-        var pluginImports = allPluginContextAssemblies
-            .SelectMany(ass => ass.ExportedTypes)
-            .Select(t => t.Namespace)
-            .Where(ns => !string.IsNullOrEmpty(ns))
-            .Distinct();
-
-        options = options
-            .AddReferences(pluginReferences)
-            .AddImports(pluginImports!);
-    }
-
-    var userLibrary = sp.GetRequiredService<UserLibraryService>();
-    if (userLibrary.CurrentReference is not null)
-    {
-        options = options
-            .AddReferences(userLibrary.CurrentReference)
-            .AddImports("UserLibrary");
-    }
-
-    return options;
-});
 
 var app = builder.Build();
 

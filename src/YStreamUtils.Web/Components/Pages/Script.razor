@@ -1,0 +1,195 @@
+﻿@page "/script"
+@using System.Reflection
+@using Microsoft.EntityFrameworkCore
+@using YStreamUtils.Core.Data
+@using YStreamUtils.Core.Entities
+@using YStreamUtils.Core.Events
+@using YStreamUtils.Core.Models
+@using YStreamUtils.Core.Services
+@using YStreamUtils.Web.Components.Shared
+
+@inject ScriptsService ScriptsService
+@inject IEventBus EventBus
+@inject IDbContextFactory<AppDbContext> ContextFactory
+
+<MudPaper Elevation="2" Class="pa-3 mb-3">
+    <MudGrid Spacing="2" Class="align-center">
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string"
+                       Label="Select Script"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       FullWidth="true"
+                       Value="_currentScriptName"
+                       ValueChanged="SelectScript">
+                @foreach (var script in _scripts)
+                {
+                    <MudSelectItem Value="@script.ScriptId">@script.ScriptId</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudTextField T="string"
+                          Label="Script ID"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          FullWidth="true"
+                          Immediate="true"
+                          Error="@IsDuplicateId"
+                          ErrorText="A script with this ID already exists"
+                          @bind-Value="_draftScriptId" />
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string"
+                       Label="Trigger Event"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       FullWidth="true"
+                       @bind-Value="CurrentScript.Topic">
+                @foreach (var eventKey in EventKey.KnownKeys)
+                {
+                    <MudSelectItem Value="@eventKey">@eventKey</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="AddNewScript">
+                    New
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Info"
+                           StartIcon="@Icons.Material.Filled.PlayArrow"
+                           OnClick="SendManualEvent">
+                    Test
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Success"
+                           StartIcon="@Icons.Material.Filled.Save"
+                           Disabled="@(string.IsNullOrWhiteSpace(_draftScriptId) || IsDuplicateId)"
+                           OnClick="SaveAndDeployScript">
+                    Save
+                </MudButton>
+            </MudStack>
+        </MudItem>
+
+    </MudGrid>
+</MudPaper>
+
+<MudPaper Elevation="2" Class="pa-2">
+    <SharedCodeEditor @ref="_editor"
+                  ContextType="@ContextType(CurrentScript.Topic)"
+                  @bind-Value="CurrentScript.Source" />
+</MudPaper>
+@code {
+    private string _currentScriptName = string.Empty;
+    private string _originalScriptId = string.Empty;
+    private string _draftScriptId = string.Empty;
+    private List<UserScript> _scripts = [];
+    private SharedCodeEditor _editor = null!;
+
+    private UserScript CurrentScript =>
+        _scripts.FirstOrDefault(s => s.ScriptId == _currentScriptName)
+        ?? _scripts.FirstOrDefault()
+        ?? new UserScript { Topic = EventKey.ManualInvoke, Source = DefaultText(EventKey.ManualInvoke) };
+
+    private bool IsDuplicateId =>
+        !string.Equals(_draftScriptId.Trim(), _originalScriptId, StringComparison.OrdinalIgnoreCase)
+        && _scripts.Any(s => string.Equals(s.ScriptId, _draftScriptId.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private static Type ContextType(string eventKey) => typeof(ScriptContext<>).MakeGenericType(Events.KnownTypeRegistry[eventKey]);
+
+    private void SelectScript(string scriptId)
+    {
+        _currentScriptName = scriptId;
+        _originalScriptId = scriptId;
+        _draftScriptId = scriptId;
+    }
+
+    private static string DefaultText(string eventKey)
+    {
+        var innerEventType = typeof(EmptyStruct);
+        if (Events.KnownTypeRegistry.TryGetValue(eventKey, out var eventType))
+        {
+            innerEventType = eventType;
+        }
+
+        var contextType = typeof(ScriptContext<>).MakeGenericType(innerEventType);
+        var properties = contextType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Select(info => info.Name);
+
+        List<string> defaultText =
+        [
+            $"// The globals are: {string.Join(", ", properties)}",
+            "// You can also use GetPlugin<TPlugin>() or GetPlugin(Type type)",
+            "List<string> test = [\"Hello\", \"World!\"];",
+            "Logger.LogInformation(string.Join(\" \", test));"
+        ];
+
+        return string.Join("\n", defaultText);
+    }
+
+    private void AddNewScript()
+    {
+        var newScript = new UserScript
+        {
+            ScriptId = $"test_script-{Guid.NewGuid().ToString()[..8]}",
+            Topic = EventKey.ManualInvoke,
+            Source = DefaultText(EventKey.ManualInvoke)
+        };
+
+        _scripts.Add(newScript);
+        SelectScript(newScript.ScriptId);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var dbContext = await ContextFactory.CreateDbContextAsync();
+        _scripts = await dbContext.UserScripts.AsNoTracking().ToListAsync();
+        if (_scripts.Count == 0)
+        {
+            AddNewScript();
+            return;
+        }
+
+        SelectScript(_scripts[0].ScriptId);
+    }
+
+    private async Task SaveAndDeployScript()
+    {
+        if (_scripts.Count == 0 || string.IsNullOrWhiteSpace(_draftScriptId) || IsDuplicateId)
+            return;
+
+        var trimmedId = _draftScriptId.Trim();
+        var isRenamed = !string.Equals(_originalScriptId, trimmedId, StringComparison.Ordinal);
+
+        CurrentScript.Source = await _editor.GetValueAsync();
+
+        if (isRenamed)
+        {
+            await ScriptsService.UnregisterAndDeleteScriptAsync(_originalScriptId);
+            CurrentScript.ScriptId = trimmedId;
+        }
+
+        await ScriptsService.RegisterScriptAndBindToBusAsync(
+            CurrentScript.Topic,
+            CurrentScript.ScriptId,
+            CurrentScript.Source);
+
+        SelectScript(CurrentScript.ScriptId);
+    }
+
+    private async Task SendManualEvent()
+    {
+        await EventBus.PublishAsync(EventKey.ManualInvoke, null);
+    }
+}

@@ -60,13 +60,14 @@ public class ScriptsService(
             }
 
             await dbContext.SaveChangesAsync();
-            
+
             var eventNameString = topic;
-            
+
             var unsubscribeAction = eventBus.Subscribe(topic, async (payload, _) =>
             {
-                var contextInstance = CreateTypedContext((dynamic)payload, scriptId, eventNameString, serviceProvider, pluginService.GetPluginServiceProvider());
-                
+                var contextInstance = CreateTypedContext((dynamic)payload, scriptId, eventNameString, serviceProvider,
+                    pluginService.GetPluginServiceProvider());
+
                 try
                 {
                     await compiledScript.ExecuteAsync((IScriptContext)contextInstance);
@@ -78,6 +79,10 @@ public class ScriptsService(
             });
 
             _activeSubscriptions[scriptId] = unsubscribeAction;
+        }
+        catch
+        {
+            // Noop
         }
         finally
         {
@@ -93,5 +98,22 @@ public class ScriptsService(
         IServiceProvider plugins)
     {
         return new ScriptContext<TPayload>(scriptName, eventName, payload, plugins, hostServices);
+    }
+
+    public async Task UnregisterAndDeleteScriptAsync(string originalScriptId)
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            if (_activeSubscriptions.TryGetValue(originalScriptId, out var unsubscribe))
+            {
+                unsubscribe();
+                _activeSubscriptions.Remove(originalScriptId);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
     }
 }

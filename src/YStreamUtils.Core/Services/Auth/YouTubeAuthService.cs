@@ -5,7 +5,7 @@ using YStreamUtils.Core.Models;
 
 namespace YStreamUtils.Core.Services.Auth;
 
-public class YouTubeAuthService(IDataStore dataStore) : IAuthService
+public class YouTubeAuthService(IDataStore dataStore) : IPlatformAuthService
 {
     public async Task AuthenticateAsync(OAuthConfig config, bool isBot, CancellationToken ct = default)
     {
