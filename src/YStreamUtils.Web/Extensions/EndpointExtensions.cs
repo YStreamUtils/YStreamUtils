@@ -11,7 +11,8 @@ public static class EndpointExtensions
         var apiGroup = app.MapGroup("/api");
         apiGroup.AddSettingsService();
         apiGroup.AddPluginService();
-        apiGroup.AddScriptsService();
+        apiGroup.AddScriptsEndpoints();
+        apiGroup.AddLibraryEndpoints();
         apiGroup.AddEventBusEndpoints();
         apiGroup.AddAuthEndpoints();
         apiGroup.AddEnvironmentEndpoints();

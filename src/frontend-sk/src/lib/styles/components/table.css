@@ -1,0 +1,29 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--space-3);
+  vertical-align: middle;
+  border-bottom: 1px solid light-dark(var(--neutral-200), var(--neutral-800));
+}
+
+th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (hover: hover) {
+  tbody tr:hover {
+    background: light-dark(rgb(0 0 0 / 2%), rgb(255 255 255 / 3%));
+  }
+}

@@ -17,6 +17,7 @@ using YStreamUtils.Core.Services.Profile;
 using YStreamUtils.Core.Services.Scripting;
 using YStreamUtils.Core.Services.Stream;
 using YStreamUtils.Core.Services.Stream.Chat;
+using YStreamUtils.Core.Services.Stream.Finder;
 using YStreamUtils.Core.Services.Stream.Metrics;
 using YStreamUtils.Core.Services.YouTube;
 using YStreamUtils.SDK.Plugin;
@@ -78,11 +79,7 @@ public static class ServiceExtensions
         serviceCollection.AddSingleton<IDataStore, DbDataStore>();
         serviceCollection.AddSingleton<YouTubeCredentialService>();
 
-        builder.Services.AddMudServices();
         builder.Services.AddMemoryCache();
-
-        builder.Services.AddRazorComponents()
-            .AddInteractiveServerComponents(options => { options.DetailedErrors = true; });
 
         builder.Services.AddSingleton<CacheStore>();
         builder.Services.AddSingleton(typeof(ICacheProvider<>), typeof(CacheProvider<>));

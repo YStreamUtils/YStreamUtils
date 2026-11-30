@@ -1,0 +1,131 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+input:not([type='checkbox'], [type='radio'], [type='color']) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: var(--space-2_5) var(--space-4);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--_input-color, var(--color-text));
+  cursor: text;
+  background: var(--_input-bg, light-dark(var(--neutral-100), var(--neutral-900)));
+  border: 1px solid var(--_input-border, light-dark(var(--neutral-300), var(--neutral-700)));
+  border-radius: var(--space-1_5);
+}
+
+input[data-fullwidth] {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+input[data-align='left'] {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+input[data-align='center'] {
+  justify-content: center;
+  text-align: center;
+}
+
+input[data-align='right'] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+input[data-variant='surface'],
+input[data-color='surface'] {
+  --_input-bg: color-mix(
+    in srgb,
+    light-dark(var(--neutral-100), var(--neutral-800-tint)) 30%,
+    transparent
+  );
+  --_input-border: color-mix(
+    in srgb,
+    light-dark(var(--neutral-200), var(--neutral-700-tint)) 45%,
+    transparent
+  );
+}
+
+input[data-variant='transparent'],
+input[data-color='transparent'] {
+  --_input-bg: transparent;
+  --_input-border: transparent;
+}
+
+input[data-variant='accent'],
+input[data-color='accent'] {
+  --_input-bg: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  --_input-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --_input-color: var(--color-accent);
+}
+
+input[data-variant='success'],
+input[data-color='success'] {
+  --_input-bg: color-mix(in srgb, var(--color-success) 15%, transparent);
+  --_input-border: color-mix(in srgb, var(--color-success) 30%, transparent);
+  --_input-color: var(--color-success);
+}
+
+input[data-variant='warning'],
+input[data-color='warning'] {
+  --_input-bg: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  --_input-border: color-mix(in srgb, var(--color-warning) 30%, transparent);
+  --_input-color: var(--color-warning);
+}
+
+input[data-variant='error'],
+input[data-color='error'] {
+  --_input-bg: color-mix(in srgb, var(--color-error) 15%, transparent);
+  --_input-border: color-mix(in srgb, var(--color-error) 30%, transparent);
+  --_input-color: var(--color-error);
+}
+
+input[data-variant='custom'],
+input[data-color='custom'] {
+  --_input-bg: color-mix(in srgb, var(--color-custom) 15%, transparent);
+  --_input-border: color-mix(in srgb, var(--color-custom) 30%, transparent);
+  --_input-color: var(--color-custom);
+}
+
+@media (hover: hover) {
+  input:where(:not([type='checkbox'], [type='radio'], [type='color'])):hover {
+    --_input-bg: var(--_hover-bg, var(--_input-bg));
+  }
+
+  input:where(
+    [data-variant='surface'],
+    [data-variant='transparent'],
+    [data-color='surface'],
+    [data-color='transparent']
+  ):hover {
+    --_hover-bg: light-dark(var(--neutral-200-tint), var(--neutral-700-tint));
+  }
+
+  input:where([data-variant='accent'], [data-color='accent']):hover {
+    --_hover-bg: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+
+  input:where([data-variant='success'], [data-color='success']):hover {
+    --_hover-bg: color-mix(in srgb, var(--color-success) 25%, transparent);
+  }
+
+  input:where([data-variant='warning'], [data-color='warning']):hover {
+    --_hover-bg: color-mix(in srgb, var(--color-warning) 25%, transparent);
+  }
+
+  input:where([data-variant='error'], [data-color='error']):hover {
+    --_hover-bg: color-mix(in srgb, var(--color-error) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+}

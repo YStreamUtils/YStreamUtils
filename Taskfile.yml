@@ -6,6 +6,7 @@ vars:
   
   CORE_PROJECT: "src/YStreamUtils.Core/YStreamUtils.Core.csproj"
   WEB_PROJECT: "src/YStreamUtils.Web/YStreamUtils.Web.csproj"
+  FRONTEND_DIR: "src/frontend-sk"
 
 tasks:
   migrate:add:
@@ -23,7 +24,7 @@ tasks:
     env:
       ASPNETCORE_ENVIRONMENT: "Development"
     deps: [build:backend]
-    dir: "frontend-sk"
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run codegen
 
@@ -37,14 +38,14 @@ tasks:
     desc: "Starts just the backend with watch"
     env:
       ASPNETCORE_ENVIRONMENT: "Development"
-    dir: "YStreamUtils.Web"
+    dir: "{{.WEB_PROJECT}}/.."
     cmds:
       - echo "Starting .NET Watch"
       - dotnet watch run -- --port 5000
   
   dev:frontend:
     desc: "Starts just the frontend with watch"
-    dir: "frontend-sk"
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - echo "Starting Vite Dev Server"
       - npm run dev
@@ -58,7 +59,7 @@ tasks:
 
   build:backend:
     desc: ""
-    dir: "YStreamUtils.Web"
+    dir: "{{.WEB_PROJECT}}/.."
     cmds:
       - dotnet build -c Debug
   

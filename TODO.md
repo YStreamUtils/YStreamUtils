@@ -17,13 +17,13 @@
 
 
 - [ ] Scripting Page
-  - [ ] Save/Load
-  - [ ] Library
+  - [x] Save/Load
+  - [x] Library
 
 
 - [ ] Plugins Page
-  - [ ] Current Plugins
-  - [ ] Available Plugins
+  - [x] Current Plugins
+  - [x] Available Plugins
   - [ ] Plugin Settings
 
 

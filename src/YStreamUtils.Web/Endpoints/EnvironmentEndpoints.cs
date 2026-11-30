@@ -1,20 +1,29 @@
-﻿using YStreamUtils.Core.Models;
+﻿using JetBrains.Annotations;
+using YStreamUtils.Core.Models;
 
 namespace YStreamUtils.Web.Endpoints;
 
-// ReSharper disable once NotAccessedPositionalProperty.Global
+[UsedImplicitly]
 public record EnvironmentPlatformResponse(ApplicationPlatform Platform);
+
 public static class EnvironmentEndpoints
 {
     public static RouteGroupBuilder AddEnvironmentEndpoints(this RouteGroupBuilder builder)
     {
-        builder.MapGet("/environment/platform", () =>
-        {
-            var platformInfo = new EnvironmentPlatformResponse(ApplicationEnvironment.CurrentPlatform);
+        var envGroup = builder.MapGroup("environment")
+            .WithTags("Environment");
 
-            return Results.Ok(platformInfo);
-        });
-        
+        envGroup.MapGet("/platform", () =>
+            {
+                var platformInfo = new EnvironmentPlatformResponse(ApplicationEnvironment.CurrentPlatform);
+
+                return Results.Ok(platformInfo);
+            })
+            .WithName("GetEnvironmentPlatform")
+            .WithSummary("Get current application platform")
+            .WithDescription("Returns the operating system / runtime platform the YStreamUtils host is running on.")
+            .Produces<EnvironmentPlatformResponse>();
+
         return builder;
     }
 }

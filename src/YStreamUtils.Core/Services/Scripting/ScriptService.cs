@@ -7,7 +7,7 @@ using YStreamUtils.Core.Entities;
 using YStreamUtils.Core.Events;
 using YStreamUtils.Core.Models;
 
-namespace YStreamUtils.Core.Services;
+namespace YStreamUtils.Core.Services.Scripting;
 
 public class ScriptsService(
     RoslynScriptCompiler compiler,
@@ -20,7 +20,7 @@ public class ScriptsService(
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Dictionary<string, Action> _activeSubscriptions = new();
 
-    public async Task RegisterScriptAndBindToBusAsync(string topic, string scriptId, string source)
+    public async Task RegisterScriptAndBindToBusAsync(string eventKey, string scriptId, string source)
     {
         await _lock.WaitAsync();
         try
@@ -31,9 +31,10 @@ public class ScriptsService(
                 _activeSubscriptions.Remove(scriptId);
             }
 
-            if (!Events.Events.KnownTypeRegistry.TryGetValue(topic, out var targetContextType))
+            if (!Events.Events.KnownTypeRegistry.TryGetValue(eventKey, out var targetContextType))
             {
-                logger.LogError("No registered context mapping envelope found for event topic: {Topic}", topic);
+                logger.LogError("No registered context mapping envelope found for event eventKey: {EventKey}",
+                    eventKey);
                 return;
             }
 
@@ -50,22 +51,24 @@ public class ScriptsService(
                 {
                     ScriptId = scriptId,
                     Source = source,
-                    Topic = topic
+                    EventKey = eventKey
                 });
             }
             else
             {
                 existing.Source = source;
-                existing.Topic = topic;
+                existing.EventKey = eventKey;
             }
 
             await dbContext.SaveChangesAsync();
 
-            var eventNameString = topic;
+            var isManualInvoke = eventKey == EventKey.ManualInvoke;
 
-            var unsubscribeAction = eventBus.Subscribe(topic, async (payload, _) =>
+            var unsubscribeAction = eventBus.Subscribe(eventKey, async (payload, _) =>
             {
-                var contextInstance = CreateTypedContext((dynamic)payload, scriptId, eventNameString, serviceProvider,
+                if (isManualInvoke && ((ManualInvokePayload)payload).ScriptId != scriptId) return;
+
+                var contextInstance = CreateTypedContext((dynamic)payload, scriptId, eventKey, serviceProvider,
                     pluginService.GetPluginServiceProvider());
 
                 try
@@ -94,7 +97,7 @@ public class ScriptsService(
         TPayload payload,
         string scriptName,
         string eventName,
-        IServiceProvider hostServices, 
+        IServiceProvider hostServices,
         IServiceProvider plugins)
     {
         return new ScriptContext<TPayload>(scriptName, eventName, payload, plugins, hostServices);

@@ -1,0 +1,49 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+[data-field] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+[data-field]:has(input[type='checkbox']) {
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+label {
+  font-weight: 500;
+}
+
+select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+  background: light-dark(var(--neutral-100), var(--neutral-900));
+  border: 1px solid light-dark(var(--neutral-300), var(--neutral-700));
+  border-radius: var(--space-1);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid light-dark(var(--neutral-300), var(--neutral-700));
+  border-radius: var(--space-1);
+}
+
+legend {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}

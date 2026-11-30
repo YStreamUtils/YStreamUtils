@@ -17,7 +17,7 @@ public static class Events
             { EventKey.ApplicationLog, typeof(string) },
             { EventKey.PluginsChanged, typeof(EmptyStruct) },
             { EventKey.LibraryChanged, typeof(EmptyStruct) },
-            { EventKey.ManualInvoke, typeof(EmptyStruct) },
+            { EventKey.ManualInvoke, typeof(ManualInvokePayload) },
             
             // STREAM EVENTS
             { EventKey.StreamChatMessage, typeof(StreamChatMessageEvent) },
@@ -114,3 +114,6 @@ public readonly record struct AudioPlayPayload(string ClipId, string AudioBase64
 
 [UsedImplicitly]
 public readonly record struct AudioClipEventPayload(string ClipId);
+
+[UsedImplicitly]
+public readonly record struct ManualInvokePayload(string ScriptId);

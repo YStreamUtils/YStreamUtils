@@ -17,7 +17,7 @@ public class YouTubeAuthService(IDataStore dataStore) : IPlatformAuthService
         
         var role = isBot ? "bot" : "user";
         
-        UserCredential credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+        _ = await GoogleWebAuthorizationBroker.AuthorizeAsync(
             secrets,
             Consts.YoutubeScopes,
             user: role,

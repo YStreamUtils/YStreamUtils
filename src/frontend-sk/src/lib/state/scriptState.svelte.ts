@@ -1,34 +1,29 @@
-import { EventKey, getAllScripts, type EventKey as EventKeyType } from '$lib/api';
+import { type UserScript } from '$lib/api';
 import { getContext, onMount, setContext } from 'svelte';
-
-export interface Script {
-	source: string;
-	event: EventKey;
-	isEnabled?: boolean;
-}
-
 export class ScriptState {
-	scripts = $state<Record<string, Script>>({
-		default_script: this.defaultScriptState()
-	});
+	scripts = $state<Record<string, UserScript>>({});
+
 	constructor() {
 		onMount(async () => {
-			const loaded = await getAllScripts();
+			const loaded = await fetch('/api/scripts');
+			const values: UserScript[] = await loaded.json();
 
-			if (loaded == null || Object.keys(loaded.data.values()).length === 0) {
+			if (values.length === 0) {
+				this.scripts = {
+					default_script: await this.defaultScriptState('app:manual')
+				};
 				return;
 			}
 
-			delete this.scripts['default_script'];
+			const incomingScripts: Record<string, UserScript> = {};
 
-			const incomingScripts: Record<string, Script> = {};
-
-			for (const value of loaded.data.values()) {
+			for (const value of values) {
 				if (value == null) continue;
 
 				incomingScripts[value.scriptId!] = {
 					source: value.source!,
-					event: value.topic!
+					eventKey: value.eventKey!,
+					isEnabled: value.isEnabled,
 				};
 			}
 
@@ -36,11 +31,12 @@ export class ScriptState {
 		});
 	}
 
-	defaultScriptState(): Script {
+	async defaultScriptState(eventKey: string): Promise<UserScript> {
+		const res = await fetch(`/api/lsp/default-text?eventKey=${encodeURIComponent(eventKey)}`);
+		const defaultText: string = res.ok ? await res.json() : '';
 		return {
-			source:
-				'// Try typing "eventData." or "plugins." here!\n\nhost.log("info", "Hello from Goja!");\n',
-			event: EventKey["app:manual"]
+			source: `${defaultText}\n`,
+			eventKey: eventKey
 		};
 	}
 }

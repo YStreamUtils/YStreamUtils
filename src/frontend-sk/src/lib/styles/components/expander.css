@@ -1,0 +1,54 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+details,
+[data-expander] {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid light-dark(var(--neutral-200), var(--neutral-800-tint));
+  border-radius: var(--space-1_5);
+}
+
+details > summary,
+[data-expander] > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-4);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  list-style-type: '';
+  background: transparent;
+  border: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary > span:last-child {
+  margin-left: auto;
+}
+
+details[open] > summary > span:last-child {
+  transform: rotate(180deg);
+}
+
+details > div,
+[data-expander] > [data-content] {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-top: 1px solid light-dark(var(--neutral-200), var(--neutral-800-tint));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details > summary > span:last-child {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

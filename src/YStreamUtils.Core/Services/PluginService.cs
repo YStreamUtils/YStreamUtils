@@ -1,4 +1,5 @@
 ﻿using System.IO.Compression;
+using System.Net.Http.Json;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
@@ -27,6 +28,8 @@ public class PluginService(
     IEventBus eventBus,
     IServiceProvider hostProvider)
 {
+    private const string ActiveVersionFileName = "active.txt";
+
     private readonly string _pluginDir = Path.Combine(Consts.ApplicationDataFolder, "plugins");
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -34,8 +37,7 @@ public class PluginService(
     private readonly Dictionary<string, Plugin> _loadedPlugins = new();
     private readonly List<AssemblyLoadContext> _pluginContexts = [];
 
-
-    public async Task DownloadAndInstallPluginAsync(PluginManifest manifest)
+    public async Task DownloadAndInstallPluginAsync(PluginManifest manifest, CancellationToken ct = default)
     {
         var version = manifest.Version.StartsWith('v') ? manifest.Version : "v" + manifest.Version;
         var downloadUrl =
@@ -43,32 +45,44 @@ public class PluginService(
 
         logger.LogInformation("Streaming plugin binary file: {Url}", downloadUrl);
 
-        using var response = await httpClient.GetAsync(downloadUrl);
+        using var response = await httpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException($"HTTP bundle asset download failed status: {response.StatusCode}");
         }
 
-        var targetDir = Path.Combine(_pluginDir, manifest.Name);
-        Directory.CreateDirectory(targetDir);
+        var pluginRootDir = Path.Combine(_pluginDir, manifest.Name);
+        Directory.CreateDirectory(pluginRootDir);
 
-        await using (var zipStream = await response.Content.ReadAsStreamAsync())
+        var slotName = Directory.Exists(Path.Combine(pluginRootDir, version))
+            ? $"{version}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}"
+            : version;
+
+        var versionDir = Path.Combine(pluginRootDir, slotName);
+        Directory.CreateDirectory(versionDir);
+
+        await using (var zipStream = await response.Content.ReadAsStreamAsync(ct))
         {
-            await ZipFile.ExtractToDirectoryAsync(zipStream, targetDir, overwriteFiles: true);
+            await ZipFile.ExtractToDirectoryAsync(zipStream, versionDir, overwriteFiles: true, ct);
         }
 
-        var manifestPath = Path.Combine(targetDir, "manifest.json");
+        var manifestPath = Path.Combine(versionDir, "manifest.json");
         var jsonText = JsonSerializer.Serialize(manifest, Consts.IndentedSerializerOptions);
-        await File.WriteAllTextAsync(manifestPath, jsonText, Encoding.UTF8);
+        await File.WriteAllTextAsync(manifestPath, jsonText, Encoding.UTF8, ct);
 
-        await ReloadLocalPluginsAsync();
+        await File.WriteAllTextAsync(Path.Combine(pluginRootDir, ActiveVersionFileName), slotName, Encoding.UTF8, ct);
+
+        await ReloadLocalPluginsAsync(ct);
     }
 
-    public async Task ReloadLocalPluginsAsync()
+    public async Task ReloadLocalPluginsAsync(CancellationToken ct = default)
     {
-        await _lock.WaitAsync();
+        await _lock.WaitAsync(ct);
         try
         {
+            await _activePlugins.DisposeAsync();
+            _activePlugins = new ServiceCollection().BuildServiceProvider();
+
             foreach (var oldContext in _pluginContexts)
             {
                 oldContext.Unload();
@@ -80,12 +94,16 @@ public class PluginService(
             Directory.CreateDirectory(_pluginDir);
             var directories = Directory.GetDirectories(_pluginDir);
             var pluginServiceCollection = new ServiceCollection();
+            var sharedDllFileName = Path.GetFileName(typeof(PluginManifestAttribute).Assembly.Location);
 
-            foreach (var folderPath in directories)
+            foreach (var pluginRootPath in directories)
             {
-                var folderName = Path.GetFileName(folderPath);
-                var sharedDllFileName = Path.GetFileName(typeof(PluginManifestAttribute).Assembly.Location);
-                var dllFiles = Directory.GetFiles(folderPath, "*.dll")
+                var pluginFolderName = Path.GetFileName(pluginRootPath);
+                var activeFolderPath = ResolveActivePluginFolder(pluginRootPath);
+
+                CleanupOldVersionFolders(pluginRootPath, activeFolderPath);
+
+                var dllFiles = Directory.GetFiles(activeFolderPath, "*.dll")
                     .Where(f =>
                     {
                         var fileName = Path.GetFileName(f);
@@ -97,28 +115,27 @@ public class PluginService(
 
                 if (dllFiles.Length == 0)
                 {
-                    logger.LogError("No files found for folder: {FolderPath}", folderPath);
+                    logger.LogError("No files found for folder: {FolderPath}", activeFolderPath);
                     continue;
                 }
 
-                var expectedDll = Path.Combine(folderPath, $"{folderName}.dll");
+                var expectedDll = Path.Combine(activeFolderPath, $"{pluginFolderName}.dll");
                 var orderedDlls = File.Exists(expectedDll)
-                    ? dllFiles.OrderByDescending(f => f.Equals(expectedDll, StringComparison.OrdinalIgnoreCase))
-                    : dllFiles.AsEnumerable();
+                    ? dllFiles.OrderByDescending(f => f.Equals(expectedDll, StringComparison.OrdinalIgnoreCase)).ToArray()
+                    : dllFiles;
 
                 PluginLoadContext? loadContext = null;
 
                 try
                 {
-                    var enumerable = orderedDlls as string[] ?? [.. orderedDlls];
-                    var primaryDll = enumerable.First();
+                    var primaryDll = orderedDlls[0];
                     logger.LogInformation("Loading primary assembly for: {Name}", primaryDll);
-                    loadContext = new PluginLoadContext(folderName, primaryDll);
+                    loadContext = new PluginLoadContext(pluginFolderName, primaryDll);
 
                     Assembly? pluginAssembly = null;
                     PluginManifestAttribute? attr = null;
-                    
-                    foreach (var dll in enumerable)
+
+                    foreach (var dll in orderedDlls)
                     {
                         var candidate = loadContext.LoadFromAssemblyPath(Path.GetFullPath(dll));
                         var candidateAttr = candidate.GetCustomAttribute<PluginManifestAttribute>();
@@ -131,7 +148,7 @@ public class PluginService(
 
                     if (pluginAssembly == null || attr == null)
                         throw new UnauthorizedAccessException(
-                            $"No assembly in '{folderName}' has [assembly: PluginManifestAttribute].");
+                            $"No assembly in '{pluginFolderName}' has [assembly: PluginManifestAttribute].");
 
                     var manifest = attr.ToManifest();
 
@@ -146,39 +163,36 @@ public class PluginService(
                     if (entrypointType == null)
                         throw new InvalidDataException(
                             $"Entrypoint class implementing IPlugin missing inside {manifest.Name}.dll");
-                    
+
                     var pluginInstance =
                         (IPlugin)ActivatorUtilities.CreateInstance(hostProvider, entrypointType);
-                    
+
                     logger.LogInformation("Plugin {Plugin} instantiated, Initializing...", manifest.Name);
                     await pluginInstance.InitializeAsync();
 
-                    var dbContext = await contextFactory.CreateDbContextAsync();
-                    var existingSettings = await dbContext.PluginSettings.FirstOrDefaultAsync(ps =>
-                        ps.PluginName == manifest.Name);
+                    await using var dbContext = await contextFactory.CreateDbContextAsync(ct);
+                    var existingSettings = await dbContext.PluginSettings.FirstOrDefaultAsync(
+                        ps => ps.PluginName == manifest.Name, ct);
+
                     if (existingSettings is not null)
                     {
                         logger.LogInformation("Existing settings found for {Plugin}, applying.", manifest.Name);
-                        _ = pluginInstance.SettingsUpdatedAsync(existingSettings.SettingsJson);
+                        await pluginInstance.SettingsUpdatedAsync(existingSettings.SettingsJson);
                     }
-                    else
+                    else if (attr.SettingsType is not null)
                     {
-                        if (attr.SettingsType is not null)
-                        {
-                            logger.LogInformation("No settings found for {Plugin}, creating from default", manifest.Name);
-                            var defaultSettings = Activator.CreateInstance(attr.SettingsType);
-                            var serialized =
-                                JsonSerializer.Serialize(defaultSettings, Consts.IndentedSerializerOptions);
-                            _ = pluginInstance.SettingsUpdatedAsync(serialized);
-                            dbContext.PluginSettings.Add(new PluginSettings
-                            {
-                                PluginName = manifest.Name,
-                                SettingsJson = serialized
-                            });
-                            await dbContext.SaveChangesAsync();
-                        }
-                    }
+                        logger.LogInformation("No settings found for {Plugin}, creating from default", manifest.Name);
+                        var defaultSettings = Activator.CreateInstance(attr.SettingsType);
+                        var serialized = JsonSerializer.Serialize(defaultSettings, Consts.IndentedSerializerOptions);
+                        await pluginInstance.SettingsUpdatedAsync(serialized);
 
+                        dbContext.PluginSettings.Add(new PluginSettings
+                        {
+                            PluginName = manifest.Name,
+                            SettingsJson = serialized
+                        });
+                        await dbContext.SaveChangesAsync(ct);
+                    }
 
                     pluginServiceCollection.AddSingleton(entrypointType, pluginInstance);
                     _loadedPlugins.Add(manifest.Name, new Plugin(entrypointType, manifest, schemaNode));
@@ -188,7 +202,7 @@ public class PluginService(
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Failed execution configuration for folder: {Dir}", folderName);
+                    logger.LogError(ex, "Failed execution configuration for folder: {Dir}", pluginFolderName);
                     loadContext?.Unload();
                 }
             }
@@ -200,7 +214,41 @@ public class PluginService(
             _lock.Release();
             var lsp = hostProvider.GetRequiredService<RoslynLspProvider>();
             lsp.InvalidateCache();
-            await eventBus.PublishAsync(EventKey.PluginsChanged, new EmptyStruct());
+            await eventBus.PublishAsync(EventKey.PluginsChanged, new EmptyStruct(), ct);
+        }
+    }
+
+    private static string ResolveActivePluginFolder(string pluginRootPath)
+    {
+        var activeFilePath = Path.Combine(pluginRootPath, ActiveVersionFileName);
+        if (!File.Exists(activeFilePath)) return pluginRootPath;
+        var activeSlot = File.ReadAllText(activeFilePath, Encoding.UTF8).Trim();
+        if (string.IsNullOrWhiteSpace(activeSlot)) return pluginRootPath;
+        var candidatePath = Path.Combine(pluginRootPath, activeSlot);
+        return Directory.Exists(candidatePath) ? candidatePath :
+            // Fallback for legacy flat plugin folders without active.txt
+            pluginRootPath;
+    }
+
+    private void CleanupOldVersionFolders(string pluginRootPath, string activeFolderPath)
+    {
+        if (string.Equals(pluginRootPath, activeFolderPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        foreach (var subDir in Directory.GetDirectories(pluginRootPath))
+        {
+            if (string.Equals(subDir, activeFolderPath, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            try
+            {
+                Directory.Delete(subDir, recursive: true);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                // Still locked by an unloading AssemblyLoadContext; will be cleaned up on next reload/startup
+                logger.LogDebug("Deferring cleanup of old plugin version folder {Dir}: {Message}", subDir, ex.Message);
+            }
         }
     }
 

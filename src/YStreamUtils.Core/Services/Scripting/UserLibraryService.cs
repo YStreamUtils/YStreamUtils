@@ -11,7 +11,7 @@ using YStreamUtils.Core.Data;
 using YStreamUtils.Core.Entities;
 using YStreamUtils.Core.Events;
 
-namespace YStreamUtils.Core.Services;
+namespace YStreamUtils.Core.Services.Scripting;
 
 public sealed class UserLibraryService(IServiceProvider serviceProvider, ILogger<UserLibraryService> logger, IDbContextFactory<AppDbContext> factory, IEventBus eventBus)
 {
@@ -55,7 +55,6 @@ public sealed class UserLibraryService(IServiceProvider serviceProvider, ILogger
         var syntaxTree = CSharpSyntaxTree.ParseText(code, parseOptions, path: "UserLibrary.cs");
         
         var globalUsingsCode = string.Join("\n", scriptOptions.Imports.Select(ns => $"global using {ns};"));
-        logger.LogInformation(globalUsingsCode);
         var globalUsingsTree = CSharpSyntaxTree.ParseText(globalUsingsCode, parseOptions, path: "GlobalUsings.g.cs");
 
         var compilation = CSharpCompilation.Create(
@@ -95,7 +94,8 @@ public sealed class UserLibraryService(IServiceProvider serviceProvider, ILogger
             await dbContext.UserScripts.AddAsync(new UserScript
             {
                 ScriptId = "UserLibrary",
-                Source = SourceCode
+                Source = SourceCode,
+                EventKey = "UserLibrary"
             });
         }
         await dbContext.SaveChangesAsync();

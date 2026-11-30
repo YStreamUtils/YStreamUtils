@@ -1,0 +1,93 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+[data-editor] {
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+[data-editor] .cm-editor {
+  height: 100% !important;
+}
+
+.cm-line .cm-sem-type,
+.cm-line .cm-sem-type span {
+  color: #e5c07b !important;
+}
+
+.cm-line .cm-sem-method,
+.cm-line .cm-sem-method span {
+  color: #61afef !important;
+}
+
+.cm-line .cm-sem-var,
+.cm-line .cm-sem-var span {
+  color: #e06c75 !important;
+}
+
+.cm-line .cm-sem-prop,
+.cm-line .cm-sem-prop span {
+  color: #98c379 !important;
+}
+
+.cm-tooltip.cm-tooltip-autocomplete {
+  background-color: #21252b !important;
+  border: 1px solid #181a1f !important;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 45%);
+}
+
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  color: #fff !important;
+  background-color: #2c313a !important;
+}
+
+/* stylelint-disable selector-class-pattern */
+.cm-completionIcon-method::after {
+  color: #61afef;
+}
+
+.cm-completionIcon-property::after {
+  color: #98c379;
+}
+
+.cm-completionIcon-variable::after {
+  color: #e06c75;
+}
+
+.cm-completionIcon-class::after,
+.cm-completionIcon-interface::after,
+.cm-completionIcon-enum::after {
+  color: #e5c07b;
+}
+
+.cm-completionIcon-keyword::after {
+  color: #c678dd;
+}
+/* stylelint-enable selector-class-pattern */
+
+.cm-roslyn-hover {
+  max-width: 420px;
+  padding: 6px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.cm-roslyn-hover-code {
+  margin: 0;
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
+.cm-roslyn-hover-doc {
+  padding-top: 6px;
+  margin-top: 6px;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 0.8rem;
+  color: #abb2bf;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}

@@ -19,41 +19,68 @@ export interface DocumentationConfig {
   description: string;
 }
 
-export type EmptyStructPlatform = typeof EmptyStructPlatform[keyof typeof EmptyStructPlatform];
-
-
-export const EmptyStructPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type EmptyStructData = { [key: string]: unknown };
-
-export interface EmptyStruct {
-  platform: EmptyStructPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: EmptyStructData;
-}
-
 export interface EnvironmentPlatformResponse {
   platform: ApplicationPlatform;
 }
 
-export type EventKey = typeof EventKey[keyof typeof EventKey];
+export interface InvokeResponse {
+  status: string;
+}
 
+export interface JsonElement {}
 
-export const EventKey = {
-  'app:all': 'app:all',
-  'app:manual': 'app:manual',
-  'stream:chat_message': 'stream:chat_message',
-  'stream:youtube:superchat': 'stream:youtube:superchat',
-  'app:log': 'app:log',
-  'stream:metrics': 'stream:metrics',
-  'stream:discovered': 'stream:discovered',
-  'stream:removed': 'stream:removed',
-} as const;
+export interface LspDiagnostic {
+  from: number;
+  to: number;
+  message: string;
+  severity: string;
+  code: string;
+}
+
+export interface LspSemanticToken {
+  start: number;
+  end: number;
+  kind: string;
+}
+
+export interface LibraryDiagnosticsResponse {
+  diagnostics: LspDiagnostic[];
+  tokens: LspSemanticToken[];
+}
+
+export interface LibraryLspRequest {
+  code: string;
+  position?: number;
+}
+
+export interface LibraryQuickActionRequest {
+  code: string;
+  startOffset: number;
+  endOffset: number;
+}
+
+export interface LibrarySaveErrorResponse {
+  errors: string[];
+}
+
+export interface LibrarySaveRequest {
+  code: string;
+}
+
+export interface LspCompletionItem {
+  label: string;
+  type: string;
+  detail?: string;
+}
+
+export interface LspQuickAction {
+  title: string;
+  startLine: number;
+  startColumn: number;
+  endLine: number;
+  endColumn: number;
+  newText: string;
+}
 
 export type Platform = typeof Platform[keyof typeof Platform];
 
@@ -61,7 +88,6 @@ export type Platform = typeof Platform[keyof typeof Platform];
 export const Platform = {
   YouTube: 'YouTube',
   Twitch: 'Twitch',
-  None: 'None',
 } as const;
 
 export interface OAuthConfigInput {
@@ -69,8 +95,6 @@ export interface OAuthConfigInput {
   clientId: string;
   clientSecret: string;
 }
-
-export interface Object {}
 
 export interface SourceConfig {
   repository: string;
@@ -90,8 +114,26 @@ export interface PluginSettings {
   repos?: string[];
 }
 
-export interface ScriptMetadataResponse {
-  definitions?: string;
+export interface PluginSettingsErrorResponse {
+  error: string;
+}
+
+export interface ScriptDiagnosticsResponse {
+  diagnostics: LspDiagnostic[];
+  tokens: LspSemanticToken[];
+}
+
+export interface ScriptLspRequest {
+  eventKey?: string;
+  code?: string;
+  position?: number;
+}
+
+export interface ScriptQuickActionRequest {
+  eventKey?: string;
+  code?: string;
+  startOffset?: number;
+  endOffset?: number;
 }
 
 export interface UiSettings {
@@ -105,154 +147,6 @@ export interface Settings {
   plugins?: PluginSettings;
 }
 
-export type StreamChatMessageEventPlatform = typeof StreamChatMessageEventPlatform[keyof typeof StreamChatMessageEventPlatform];
-
-
-export const StreamChatMessageEventPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamChatMessageEventDataUser = {
-  authorId?: string;
-  author?: string;
-  authorColor?: string;
-};
-
-export type StreamChatMessageEventData = {
-  user?: StreamChatMessageEventDataUser;
-  messageId?: string;
-  message?: string;
-  liveChatId?: string;
-};
-
-export interface StreamChatMessageEvent {
-  platform: StreamChatMessageEventPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: StreamChatMessageEventData;
-}
-
-export type StreamDiscoveredEventPlatform = typeof StreamDiscoveredEventPlatform[keyof typeof StreamDiscoveredEventPlatform];
-
-
-export const StreamDiscoveredEventPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamDiscoveredEventDataStreamInfoPlatform = typeof StreamDiscoveredEventDataStreamInfoPlatform[keyof typeof StreamDiscoveredEventDataStreamInfoPlatform];
-
-
-export const StreamDiscoveredEventDataStreamInfoPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamDiscoveredEventDataStreamInfo = {
-  streamId?: string;
-  platform?: StreamDiscoveredEventDataStreamInfoPlatform;
-};
-
-export type StreamDiscoveredEventData = {
-  streamInfo?: StreamDiscoveredEventDataStreamInfo;
-};
-
-export interface StreamDiscoveredEvent {
-  platform: StreamDiscoveredEventPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: StreamDiscoveredEventData;
-}
-
-export type StreamMetricsEventPlatform = typeof StreamMetricsEventPlatform[keyof typeof StreamMetricsEventPlatform];
-
-
-export const StreamMetricsEventPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamMetricsEventData = {
-  videoId?: string;
-  viewers?: string;
-};
-
-export interface StreamMetricsEvent {
-  platform: StreamMetricsEventPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: StreamMetricsEventData;
-}
-
-export type StreamRemovedEventPlatform = typeof StreamRemovedEventPlatform[keyof typeof StreamRemovedEventPlatform];
-
-
-export const StreamRemovedEventPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamRemovedEventDataStreamInfoPlatform = typeof StreamRemovedEventDataStreamInfoPlatform[keyof typeof StreamRemovedEventDataStreamInfoPlatform];
-
-
-export const StreamRemovedEventDataStreamInfoPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamRemovedEventDataStreamInfo = {
-  streamId?: string;
-  platform?: StreamRemovedEventDataStreamInfoPlatform;
-};
-
-export type StreamRemovedEventData = {
-  streamInfo?: StreamRemovedEventDataStreamInfo;
-};
-
-export interface StreamRemovedEvent {
-  platform: StreamRemovedEventPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: StreamRemovedEventData;
-}
-
-export type StreamSuperChatMessageEventPlatform = typeof StreamSuperChatMessageEventPlatform[keyof typeof StreamSuperChatMessageEventPlatform];
-
-
-export const StreamSuperChatMessageEventPlatform = {
-  YouTube: 'YouTube',
-  Twitch: 'Twitch',
-  None: 'None',
-} as const;
-
-export type StreamSuperChatMessageEventDataUser = {
-  authorId?: string;
-  author?: string;
-  authorColor?: string;
-};
-
-export type StreamSuperChatMessageEventData = {
-  user?: StreamSuperChatMessageEventDataUser;
-  messageId?: string;
-  message?: string;
-  liveChatId?: string;
-  amount?: string;
-};
-
-export interface StreamSuperChatMessageEvent {
-  platform: StreamSuperChatMessageEventPlatform;
-  /** @nullable */
-  timestamp: string | null;
-  data: StreamSuperChatMessageEventData;
-}
-
 export interface UserProfile {
   displayName?: string;
   avatarUrl?: string;
@@ -262,7 +156,7 @@ export interface UserProfile {
 
 export interface UserScript {
   scriptId?: string;
-  topic?: EventKey;
+  eventKey?: string;
   source?: string;
   isEnabled?: boolean;
 }
@@ -271,25 +165,37 @@ export type GetPluginSettingsParams = {
 pluginName: string;
 };
 
+export type SavePluginSettingsParams = {
+pluginName: string;
+};
+
 export type GetPluginSettingsSchemaParams = {
 pluginName: string;
 };
 
-export type ListenToGlobalEventBusStreamParams = {
-eventKey?: unknown[];
+export type GetScriptDefaultTextParams = {
+eventKey: string;
 };
 
-export type HasAuthConfigParams = {
-platform: Platform;
+export type InvokeManualTriggerParams = {
+scriptId: string;
 };
 
-export type ConnectPlatformParams = {
-platform: Platform;
+export type ListenToEventsParams = {
+eventKey?: string[];
+};
+
+export type CheckOAuthConfigParams = {
+platform: string;
+};
+
+export type ConnectPlatformAuthParams = {
+platform: string;
 bot: boolean;
 };
 
-export type GetProfileParams = {
-platform: Platform;
+export type GetPlatformProfileParams = {
+platform: string;
 isBot: boolean;
 };
 
@@ -387,816 +293,6 @@ const res = await fetch(getSaveSettingsUrl(),
 
 
 
-export type fetchAllRegistryPluginsResponse200 = {
-  data: PluginManifest[]
-  status: 200
-}
-
-export type fetchAllRegistryPluginsResponseSuccess = (fetchAllRegistryPluginsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type fetchAllRegistryPluginsResponse = (fetchAllRegistryPluginsResponseSuccess)
-
-export const getFetchAllRegistryPluginsUrl = () => {
-
-
-
-
-  return `/api/plugins/registry`
-}
-
-export const fetchAllRegistryPlugins = async ( options?: RequestInit): Promise<fetchAllRegistryPluginsResponse> => {
-
-  const res = await fetch(getFetchAllRegistryPluginsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: fetchAllRegistryPluginsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as fetchAllRegistryPluginsResponse
-}
-
-
-
-export type downloadAndInstallPluginResponse200 = {
-  data: void
-  status: 200
-}
-
-export type downloadAndInstallPluginResponseSuccess = (downloadAndInstallPluginResponse200) & {
-  headers: Headers;
-};
-;
-
-export type downloadAndInstallPluginResponse = (downloadAndInstallPluginResponseSuccess)
-
-export const getDownloadAndInstallPluginUrl = () => {
-
-
-
-
-  return `/api/plugins/install`
-}
-
-export const downloadAndInstallPlugin = async (pluginManifest: PluginManifest, options?: RequestInit): Promise<downloadAndInstallPluginResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await fetch(getDownloadAndInstallPluginUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(pluginManifest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: downloadAndInstallPluginResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as downloadAndInstallPluginResponse
-}
-
-
-
-export type getInstalledPluginsResponse200 = {
-  data: PluginManifest[]
-  status: 200
-}
-
-export type getInstalledPluginsResponseSuccess = (getInstalledPluginsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getInstalledPluginsResponse = (getInstalledPluginsResponseSuccess)
-
-export const getGetInstalledPluginsUrl = () => {
-
-
-
-
-  return `/api/plugins/installed`
-}
-
-export const getInstalledPlugins = async ( options?: RequestInit): Promise<getInstalledPluginsResponse> => {
-
-  const res = await fetch(getGetInstalledPluginsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getInstalledPluginsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getInstalledPluginsResponse
-}
-
-
-
-export type getPluginSettingsResponse200 = {
-  data: void
-  status: 200
-}
-
-export type getPluginSettingsResponseSuccess = (getPluginSettingsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getPluginSettingsResponse = (getPluginSettingsResponseSuccess)
-
-export const getGetPluginSettingsUrl = (params: GetPluginSettingsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/plugins/settings?${stringifiedParams}` : `/api/plugins/settings`
-}
-
-export const getPluginSettings = async (params: GetPluginSettingsParams, options?: RequestInit): Promise<getPluginSettingsResponse> => {
-
-  const res = await fetch(getGetPluginSettingsUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getPluginSettingsResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as getPluginSettingsResponse
-}
-
-
-
-export type getPluginSettingsSchemaResponse200 = {
-  data: string
-  status: 200
-}
-
-export type getPluginSettingsSchemaResponseSuccess = (getPluginSettingsSchemaResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getPluginSettingsSchemaResponse = (getPluginSettingsSchemaResponseSuccess)
-
-export const getGetPluginSettingsSchemaUrl = (params: GetPluginSettingsSchemaParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/plugins/settings/schema?${stringifiedParams}` : `/api/plugins/settings/schema`
-}
-
-export const getPluginSettingsSchema = async (params: GetPluginSettingsSchemaParams, options?: RequestInit): Promise<getPluginSettingsSchemaResponse> => {
-
-  const res = await fetch(getGetPluginSettingsSchemaUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getPluginSettingsSchemaResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getPluginSettingsSchemaResponse
-}
-
-
-
-export type getMonacoEnvironmentResponse200 = {
-  data: ScriptMetadataResponse
-  status: 200
-}
-
-export type getMonacoEnvironmentResponseSuccess = (getMonacoEnvironmentResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getMonacoEnvironmentResponse = (getMonacoEnvironmentResponseSuccess)
-
-export const getGetMonacoEnvironmentUrl = (topic: string,) => {
-
-
-
-
-  return `/api/scripts/monaco-env/${topic}`
-}
-
-export const getMonacoEnvironment = async (topic: string, options?: RequestInit): Promise<getMonacoEnvironmentResponse> => {
-
-  const res = await fetch(getGetMonacoEnvironmentUrl(topic),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getMonacoEnvironmentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getMonacoEnvironmentResponse
-}
-
-
-
-export type getScriptByIdResponse200 = {
-  data: UserScript
-  status: 200
-}
-
-export type getScriptByIdResponseSuccess = (getScriptByIdResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getScriptByIdResponse = (getScriptByIdResponseSuccess)
-
-export const getGetScriptByIdUrl = (scriptId: string,) => {
-
-
-
-
-  return `/api/scripts/${scriptId}`
-}
-
-export const getScriptById = async (scriptId: string, options?: RequestInit): Promise<getScriptByIdResponse> => {
-
-  const res = await fetch(getGetScriptByIdUrl(scriptId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getScriptByIdResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getScriptByIdResponse
-}
-
-
-
-export type deleteScriptByIdResponse200 = {
-  data: void
-  status: 200
-}
-
-export type deleteScriptByIdResponseSuccess = (deleteScriptByIdResponse200) & {
-  headers: Headers;
-};
-;
-
-export type deleteScriptByIdResponse = (deleteScriptByIdResponseSuccess)
-
-export const getDeleteScriptByIdUrl = (scriptId: string,) => {
-
-
-
-
-  return `/api/scripts/${scriptId}`
-}
-
-export const deleteScriptById = async (scriptId: string, options?: RequestInit): Promise<deleteScriptByIdResponse> => {
-
-  const res = await fetch(getDeleteScriptByIdUrl(scriptId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteScriptByIdResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as deleteScriptByIdResponse
-}
-
-
-
-export type getAllScriptsResponse200 = {
-  data: UserScript[]
-  status: 200
-}
-
-export type getAllScriptsResponseSuccess = (getAllScriptsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getAllScriptsResponse = (getAllScriptsResponseSuccess)
-
-export const getGetAllScriptsUrl = () => {
-
-
-
-
-  return `/api/scripts`
-}
-
-export const getAllScripts = async ( options?: RequestInit): Promise<getAllScriptsResponse> => {
-
-  const res = await fetch(getGetAllScriptsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getAllScriptsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getAllScriptsResponse
-}
-
-
-
-export type saveScriptResponse200 = {
-  data: void
-  status: 200
-}
-
-export type saveScriptResponseSuccess = (saveScriptResponse200) & {
-  headers: Headers;
-};
-;
-
-export type saveScriptResponse = (saveScriptResponseSuccess)
-
-export const getSaveScriptUrl = () => {
-
-
-
-
-  return `/api/scripts/save`
-}
-
-export const saveScript = async (userScript: UserScript, options?: RequestInit): Promise<saveScriptResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await fetch(getSaveScriptUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(userScript)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: saveScriptResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as saveScriptResponse
-}
-
-
-
-export type invokeScriptTestResponse200 = {
-  data: void
-  status: 200
-}
-
-export type invokeScriptTestResponseSuccess = (invokeScriptTestResponse200) & {
-  headers: Headers;
-};
-;
-
-export type invokeScriptTestResponse = (invokeScriptTestResponseSuccess)
-
-export const getInvokeScriptTestUrl = () => {
-
-
-
-
-  return `/api/script/test/invoke`
-}
-
-export const invokeScriptTest = async ( options?: RequestInit): Promise<invokeScriptTestResponse> => {
-
-  const res = await fetch(getInvokeScriptTestUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: invokeScriptTestResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as invokeScriptTestResponse
-}
-
-
-
-export type invokeManualEventResponse200 = {
-  data: void
-  status: 200
-}
-
-export type invokeManualEventResponseSuccess = (invokeManualEventResponse200) & {
-  headers: Headers;
-};
-;
-
-export type invokeManualEventResponse = (invokeManualEventResponseSuccess)
-
-export const getInvokeManualEventUrl = () => {
-
-
-
-
-  return `/api/events/invoke`
-}
-
-export const invokeManualEvent = async ( options?: RequestInit): Promise<invokeManualEventResponse> => {
-
-  const res = await fetch(getInvokeManualEventUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: invokeManualEventResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as invokeManualEventResponse
-}
-
-
-
-export type listenToGlobalEventBusStreamResponse200 = {
-  data: void
-  status: 200
-}
-
-export type listenToGlobalEventBusStreamResponseSuccess = (listenToGlobalEventBusStreamResponse200) & {
-  headers: Headers;
-};
-;
-
-export type listenToGlobalEventBusStreamResponse = (listenToGlobalEventBusStreamResponseSuccess)
-
-export const getListenToGlobalEventBusStreamUrl = (params?: ListenToGlobalEventBusStreamParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["eventKey"];
-
-    if (Array.isArray(value) && explodeParameters.includes(key)) {
-      value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
-      });
-      return;
-    }
-
-
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/events/listen?${stringifiedParams}` : `/api/events/listen`
-}
-
-export const listenToGlobalEventBusStream = async (params?: ListenToGlobalEventBusStreamParams, options?: RequestInit): Promise<listenToGlobalEventBusStreamResponse> => {
-
-  const res = await fetch(getListenToGlobalEventBusStreamUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listenToGlobalEventBusStreamResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as listenToGlobalEventBusStreamResponse
-}
-
-
-
-export type saveAuthConfigResponse200 = {
-  data: string
-  status: 200
-}
-
-export type saveAuthConfigResponseSuccess = (saveAuthConfigResponse200) & {
-  headers: Headers;
-};
-;
-
-export type saveAuthConfigResponse = (saveAuthConfigResponseSuccess)
-
-export const getSaveAuthConfigUrl = () => {
-
-
-
-
-  return `/api/auth/config`
-}
-
-export const saveAuthConfig = async (oAuthConfigInput: OAuthConfigInput, options?: RequestInit): Promise<saveAuthConfigResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await fetch(getSaveAuthConfigUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(oAuthConfigInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: saveAuthConfigResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as saveAuthConfigResponse
-}
-
-
-
-export type hasAuthConfigResponse200 = {
-  data: boolean
-  status: 200
-}
-
-export type hasAuthConfigResponseSuccess = (hasAuthConfigResponse200) & {
-  headers: Headers;
-};
-;
-
-export type hasAuthConfigResponse = (hasAuthConfigResponseSuccess)
-
-export const getHasAuthConfigUrl = (params: HasAuthConfigParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/auth/config?${stringifiedParams}` : `/api/auth/config`
-}
-
-export const hasAuthConfig = async (params: HasAuthConfigParams, options?: RequestInit): Promise<hasAuthConfigResponse> => {
-
-  const res = await fetch(getHasAuthConfigUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: hasAuthConfigResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as hasAuthConfigResponse
-}
-
-
-
-export type connectPlatformResponse200 = {
-  data: void
-  status: 200
-}
-
-export type connectPlatformResponseSuccess = (connectPlatformResponse200) & {
-  headers: Headers;
-};
-;
-
-export type connectPlatformResponse = (connectPlatformResponseSuccess)
-
-export const getConnectPlatformUrl = (params: ConnectPlatformParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/auth/connect?${stringifiedParams}` : `/api/auth/connect`
-}
-
-export const connectPlatform = async (params: ConnectPlatformParams, options?: RequestInit): Promise<connectPlatformResponse> => {
-
-  const res = await fetch(getConnectPlatformUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectPlatformResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as connectPlatformResponse
-}
-
-
-
-export type getProfileResponse200 = {
-  data: UserProfile
-  status: 200
-}
-
-export type getProfileResponseSuccess = (getProfileResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getProfileResponse = (getProfileResponseSuccess)
-
-export const getGetProfileUrl = (params: GetProfileParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/auth/profile?${stringifiedParams}` : `/api/auth/profile`
-}
-
-export const getProfile = async (params: GetProfileParams, options?: RequestInit): Promise<getProfileResponse> => {
-
-  const res = await fetch(getGetProfileUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getProfileResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getProfileResponse
-}
-
-
-
-export type getRunningEnvironmentResponse200 = {
-  data: EnvironmentPlatformResponse
-  status: 200
-}
-
-export type getRunningEnvironmentResponseSuccess = (getRunningEnvironmentResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getRunningEnvironmentResponse = (getRunningEnvironmentResponseSuccess)
-
-export const getGetRunningEnvironmentUrl = () => {
-
-
-
-
-  return `/api/environment/platform`
-}
-
-export const getRunningEnvironment = async ( options?: RequestInit): Promise<getRunningEnvironmentResponse> => {
-
-  const res = await fetch(getGetRunningEnvironmentUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getRunningEnvironmentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getRunningEnvironmentResponse
-}
-
-
-
 export type getApiHealthResponse200 = {
   data: void
   status: 200
@@ -1273,4 +369,1801 @@ export const getApiVersion = async ( options?: RequestInit): Promise<getApiVersi
 
   const data: getApiVersionResponse['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as getApiVersionResponse
+}
+
+
+
+export type getPluginRegistryResponse200 = {
+  data: PluginManifest[]
+  status: 200
+}
+
+export type getPluginRegistryResponseSuccess = (getPluginRegistryResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getPluginRegistryResponse = (getPluginRegistryResponseSuccess)
+
+export const getGetPluginRegistryUrl = () => {
+
+
+
+
+  return `/api/plugins/registry`
+}
+
+/**
+ * @summary Fetch all available plugins from the marketplace registry
+ */
+export const getPluginRegistry = async ( options?: RequestInit): Promise<getPluginRegistryResponse> => {
+
+  const res = await fetch(getGetPluginRegistryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPluginRegistryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPluginRegistryResponse
+}
+
+
+
+export type installPluginResponse200 = {
+  data: void
+  status: 200
+}
+
+export type installPluginResponseSuccess = (installPluginResponse200) & {
+  headers: Headers;
+};
+;
+
+export type installPluginResponse = (installPluginResponseSuccess)
+
+export const getInstallPluginUrl = () => {
+
+
+
+
+  return `/api/plugins/install`
+}
+
+/**
+ * @summary Download and install a plugin from its manifest
+ */
+export const installPlugin = async (pluginManifest: PluginManifest, options?: RequestInit): Promise<installPluginResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getInstallPluginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pluginManifest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: installPluginResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as installPluginResponse
+}
+
+
+
+export type getInstalledPluginsResponse200 = {
+  data: PluginManifest[]
+  status: 200
+}
+
+export type getInstalledPluginsResponseSuccess = (getInstalledPluginsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getInstalledPluginsResponse = (getInstalledPluginsResponseSuccess)
+
+export const getGetInstalledPluginsUrl = () => {
+
+
+
+
+  return `/api/plugins/installed`
+}
+
+/**
+ * @summary List manifests of all currently active plugins
+ */
+export const getInstalledPlugins = async ( options?: RequestInit): Promise<getInstalledPluginsResponse> => {
+
+  const res = await fetch(getGetInstalledPluginsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getInstalledPluginsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getInstalledPluginsResponse
+}
+
+
+
+export type getPluginSettingsResponse200 = {
+  data: JsonElement
+  status: 200
+}
+
+export type getPluginSettingsResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPluginSettingsResponseSuccess = (getPluginSettingsResponse200) & {
+  headers: Headers;
+};
+export type getPluginSettingsResponseError = (getPluginSettingsResponse404) & {
+  headers: Headers;
+};
+
+export type getPluginSettingsResponse = (getPluginSettingsResponseSuccess | getPluginSettingsResponseError)
+
+export const getGetPluginSettingsUrl = (params: GetPluginSettingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/plugins/settings?${stringifiedParams}` : `/api/plugins/settings`
+}
+
+/**
+ * @summary Get current JSON settings for a plugin
+ */
+export const getPluginSettings = async (params: GetPluginSettingsParams, options?: RequestInit): Promise<getPluginSettingsResponse> => {
+
+  const res = await fetch(getGetPluginSettingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPluginSettingsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPluginSettingsResponse
+}
+
+
+
+export type savePluginSettingsResponse200 = {
+  data: void
+  status: 200
+}
+
+export type savePluginSettingsResponse400 = {
+  data: PluginSettingsErrorResponse
+  status: 400
+}
+
+export type savePluginSettingsResponse404 = {
+  data: void
+  status: 404
+}
+
+export type savePluginSettingsResponseSuccess = (savePluginSettingsResponse200) & {
+  headers: Headers;
+};
+export type savePluginSettingsResponseError = (savePluginSettingsResponse400 | savePluginSettingsResponse404) & {
+  headers: Headers;
+};
+
+export type savePluginSettingsResponse = (savePluginSettingsResponseSuccess | savePluginSettingsResponseError)
+
+export const getSavePluginSettingsUrl = (params: SavePluginSettingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/plugins/settings?${stringifiedParams}` : `/api/plugins/settings`
+}
+
+/**
+ * @summary Validate and save JSON settings for a plugin
+ */
+export const savePluginSettings = async (jsonElement: JsonElement,
+    params: SavePluginSettingsParams, options?: RequestInit): Promise<savePluginSettingsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getSavePluginSettingsUrl(params),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jsonElement)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: savePluginSettingsResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as savePluginSettingsResponse
+}
+
+
+
+export type getPluginSettingsSchemaResponse200 = {
+  data: JsonElement
+  status: 200
+}
+
+export type getPluginSettingsSchemaResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPluginSettingsSchemaResponseSuccess = (getPluginSettingsSchemaResponse200) & {
+  headers: Headers;
+};
+export type getPluginSettingsSchemaResponseError = (getPluginSettingsSchemaResponse404) & {
+  headers: Headers;
+};
+
+export type getPluginSettingsSchemaResponse = (getPluginSettingsSchemaResponseSuccess | getPluginSettingsSchemaResponseError)
+
+export const getGetPluginSettingsSchemaUrl = (params: GetPluginSettingsSchemaParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/plugins/settings/schema?${stringifiedParams}` : `/api/plugins/settings/schema`
+}
+
+/**
+ * @summary Get JSON schema for a plugin's settings form
+ */
+export const getPluginSettingsSchema = async (params: GetPluginSettingsSchemaParams, options?: RequestInit): Promise<getPluginSettingsSchemaResponse> => {
+
+  const res = await fetch(getGetPluginSettingsSchemaUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPluginSettingsSchemaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPluginSettingsSchemaResponse
+}
+
+
+
+export type getScriptByIdResponse200 = {
+  data: UserScript
+  status: 200
+}
+
+export type getScriptByIdResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getScriptByIdResponseSuccess = (getScriptByIdResponse200) & {
+  headers: Headers;
+};
+export type getScriptByIdResponseError = (getScriptByIdResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptByIdResponse = (getScriptByIdResponseSuccess | getScriptByIdResponseError)
+
+export const getGetScriptByIdUrl = (scriptId: string,) => {
+
+
+
+
+  return `/api/scripts/${scriptId}`
+}
+
+/**
+ * @summary Get a user script by its ID
+ */
+export const getScriptById = async (scriptId: string, options?: RequestInit): Promise<getScriptByIdResponse> => {
+
+  const res = await fetch(getGetScriptByIdUrl(scriptId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptByIdResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptByIdResponse
+}
+
+
+
+export type deleteScriptResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteScriptResponse404 = {
+  data: void
+  status: 404
+}
+
+export type deleteScriptResponseSuccess = (deleteScriptResponse204) & {
+  headers: Headers;
+};
+export type deleteScriptResponseError = (deleteScriptResponse404) & {
+  headers: Headers;
+};
+
+export type deleteScriptResponse = (deleteScriptResponseSuccess | deleteScriptResponseError)
+
+export const getDeleteScriptUrl = (scriptId: string,) => {
+
+
+
+
+  return `/api/scripts/${scriptId}`
+}
+
+/**
+ * @summary Delete a user script by its ID
+ */
+export const deleteScript = async (scriptId: string, options?: RequestInit): Promise<deleteScriptResponse> => {
+
+  const res = await fetch(getDeleteScriptUrl(scriptId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deleteScriptResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as deleteScriptResponse
+}
+
+
+
+export type getAllScriptsResponse200 = {
+  data: UserScript[]
+  status: 200
+}
+
+export type getAllScriptsResponseSuccess = (getAllScriptsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getAllScriptsResponse = (getAllScriptsResponseSuccess)
+
+export const getGetAllScriptsUrl = () => {
+
+
+
+
+  return `/api/scripts`
+}
+
+/**
+ * @summary List all user scripts excluding UserLibrary
+ */
+export const getAllScripts = async ( options?: RequestInit): Promise<getAllScriptsResponse> => {
+
+  const res = await fetch(getGetAllScriptsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAllScriptsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getAllScriptsResponse
+}
+
+
+
+export type saveScriptResponse200 = {
+  data: void
+  status: 200
+}
+
+export type saveScriptResponseSuccess = (saveScriptResponse200) & {
+  headers: Headers;
+};
+;
+
+export type saveScriptResponse = (saveScriptResponseSuccess)
+
+export const getSaveScriptUrl = () => {
+
+
+
+
+  return `/api/scripts/save`
+}
+
+/**
+ * @summary Create or update a user script and bind it to the event bus if enabled
+ */
+export const saveScript = async (userScript: UserScript, options?: RequestInit): Promise<saveScriptResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getSaveScriptUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(userScript)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: saveScriptResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as saveScriptResponse
+}
+
+
+
+export type testInvokeScriptsResponse200 = {
+  data: void
+  status: 200
+}
+
+export type testInvokeScriptsResponseSuccess = (testInvokeScriptsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type testInvokeScriptsResponse = (testInvokeScriptsResponseSuccess)
+
+export const getTestInvokeScriptsUrl = () => {
+
+
+
+
+  return `/api/scripts/test/invoke`
+}
+
+/**
+ * @summary Publish a test manual invoke event onto the bus
+ */
+export const testInvokeScripts = async ( options?: RequestInit): Promise<testInvokeScriptsResponse> => {
+
+  const res = await fetch(getTestInvokeScriptsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: testInvokeScriptsResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as testInvokeScriptsResponse
+}
+
+
+
+export type getScriptCompletionsResponse200 = {
+  data: LspCompletionItem[]
+  status: 200
+}
+
+export type getScriptCompletionsResponse404 = {
+  data: string
+  status: 404
+}
+
+export type getScriptCompletionsResponseSuccess = (getScriptCompletionsResponse200) & {
+  headers: Headers;
+};
+export type getScriptCompletionsResponseError = (getScriptCompletionsResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptCompletionsResponse = (getScriptCompletionsResponseSuccess | getScriptCompletionsResponseError)
+
+export const getGetScriptCompletionsUrl = () => {
+
+
+
+
+  return `/api/lsp/complete`
+}
+
+/**
+ * @summary Get C# code completions for a script event context
+ */
+export const getScriptCompletions = async (scriptLspRequest: ScriptLspRequest, options?: RequestInit): Promise<getScriptCompletionsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetScriptCompletionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scriptLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptCompletionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptCompletionsResponse
+}
+
+
+
+export type getScriptHoverResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getScriptHoverResponse204 = {
+  data: void
+  status: 204
+}
+
+export type getScriptHoverResponse404 = {
+  data: string
+  status: 404
+}
+
+export type getScriptHoverResponseSuccess = (getScriptHoverResponse200 | getScriptHoverResponse204) & {
+  headers: Headers;
+};
+export type getScriptHoverResponseError = (getScriptHoverResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptHoverResponse = (getScriptHoverResponseSuccess | getScriptHoverResponseError)
+
+export const getGetScriptHoverUrl = () => {
+
+
+
+
+  return `/api/lsp/hover`
+}
+
+/**
+ * @summary Get symbol hover documentation for a script
+ */
+export const getScriptHover = async (scriptLspRequest: ScriptLspRequest, options?: RequestInit): Promise<getScriptHoverResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetScriptHoverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scriptLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptHoverResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptHoverResponse
+}
+
+
+
+export type getScriptDiagnosticsResponse200 = {
+  data: ScriptDiagnosticsResponse
+  status: 200
+}
+
+export type getScriptDiagnosticsResponse404 = {
+  data: string
+  status: 404
+}
+
+export type getScriptDiagnosticsResponseSuccess = (getScriptDiagnosticsResponse200) & {
+  headers: Headers;
+};
+export type getScriptDiagnosticsResponseError = (getScriptDiagnosticsResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptDiagnosticsResponse = (getScriptDiagnosticsResponseSuccess | getScriptDiagnosticsResponseError)
+
+export const getGetScriptDiagnosticsUrl = () => {
+
+
+
+
+  return `/api/lsp/diagnostics`
+}
+
+/**
+ * @summary Get compiler diagnostics and semantic tokens for a script
+ */
+export const getScriptDiagnostics = async (scriptLspRequest: ScriptLspRequest, options?: RequestInit): Promise<getScriptDiagnosticsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetScriptDiagnosticsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scriptLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptDiagnosticsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptDiagnosticsResponse
+}
+
+
+
+export type formatScriptCodeResponse200 = {
+  data: string
+  status: 200
+}
+
+export type formatScriptCodeResponse404 = {
+  data: string
+  status: 404
+}
+
+export type formatScriptCodeResponseSuccess = (formatScriptCodeResponse200) & {
+  headers: Headers;
+};
+export type formatScriptCodeResponseError = (formatScriptCodeResponse404) & {
+  headers: Headers;
+};
+
+export type formatScriptCodeResponse = (formatScriptCodeResponseSuccess | formatScriptCodeResponseError)
+
+export const getFormatScriptCodeUrl = () => {
+
+
+
+
+  return `/api/lsp/format`
+}
+
+/**
+ * @summary Format C# script code
+ */
+export const formatScriptCode = async (scriptLspRequest: ScriptLspRequest, options?: RequestInit): Promise<formatScriptCodeResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getFormatScriptCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scriptLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: formatScriptCodeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as formatScriptCodeResponse
+}
+
+
+
+export type getScriptQuickActionsResponse200 = {
+  data: LspQuickAction[]
+  status: 200
+}
+
+export type getScriptQuickActionsResponse404 = {
+  data: string
+  status: 404
+}
+
+export type getScriptQuickActionsResponseSuccess = (getScriptQuickActionsResponse200) & {
+  headers: Headers;
+};
+export type getScriptQuickActionsResponseError = (getScriptQuickActionsResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptQuickActionsResponse = (getScriptQuickActionsResponseSuccess | getScriptQuickActionsResponseError)
+
+export const getGetScriptQuickActionsUrl = () => {
+
+
+
+
+  return `/api/lsp/quick-actions`
+}
+
+/**
+ * @summary Get Roslyn code fixes and refactorings for a script
+ */
+export const getScriptQuickActions = async (scriptQuickActionRequest: ScriptQuickActionRequest, options?: RequestInit): Promise<getScriptQuickActionsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetScriptQuickActionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scriptQuickActionRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptQuickActionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptQuickActionsResponse
+}
+
+
+
+export type getScriptDefaultTextResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getScriptDefaultTextResponse404 = {
+  data: string
+  status: 404
+}
+
+export type getScriptDefaultTextResponseSuccess = (getScriptDefaultTextResponse200) & {
+  headers: Headers;
+};
+export type getScriptDefaultTextResponseError = (getScriptDefaultTextResponse404) & {
+  headers: Headers;
+};
+
+export type getScriptDefaultTextResponse = (getScriptDefaultTextResponseSuccess | getScriptDefaultTextResponseError)
+
+export const getGetScriptDefaultTextUrl = (params: GetScriptDefaultTextParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/lsp/default-text?${stringifiedParams}` : `/api/lsp/default-text`
+}
+
+/**
+ * @summary Generate starter C# template code with available globals for an event key
+ */
+export const getScriptDefaultText = async (params: GetScriptDefaultTextParams, options?: RequestInit): Promise<getScriptDefaultTextResponse> => {
+
+  const res = await fetch(getGetScriptDefaultTextUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScriptDefaultTextResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScriptDefaultTextResponse
+}
+
+
+
+export type getLibraryCodeResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getLibraryCodeResponseSuccess = (getLibraryCodeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getLibraryCodeResponse = (getLibraryCodeResponseSuccess)
+
+export const getGetLibraryCodeUrl = () => {
+
+
+
+
+  return `/api/library`
+}
+
+/**
+ * @summary Get user library source code
+ */
+export const getLibraryCode = async ( options?: RequestInit): Promise<getLibraryCodeResponse> => {
+
+  const res = await fetch(getGetLibraryCodeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getLibraryCodeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getLibraryCodeResponse
+}
+
+
+
+export type saveLibraryCodeResponse200 = {
+  data: void
+  status: 200
+}
+
+export type saveLibraryCodeResponse400 = {
+  data: LibrarySaveErrorResponse
+  status: 400
+}
+
+export type saveLibraryCodeResponseSuccess = (saveLibraryCodeResponse200) & {
+  headers: Headers;
+};
+export type saveLibraryCodeResponseError = (saveLibraryCodeResponse400) & {
+  headers: Headers;
+};
+
+export type saveLibraryCodeResponse = (saveLibraryCodeResponseSuccess | saveLibraryCodeResponseError)
+
+export const getSaveLibraryCodeUrl = () => {
+
+
+
+
+  return `/api/library`
+}
+
+/**
+ * @summary Compile and save user library code
+ */
+export const saveLibraryCode = async (librarySaveRequest: LibrarySaveRequest, options?: RequestInit): Promise<saveLibraryCodeResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getSaveLibraryCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(librarySaveRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: saveLibraryCodeResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as saveLibraryCodeResponse
+}
+
+
+
+export type getLibraryCompletionsResponse200 = {
+  data: LspCompletionItem[]
+  status: 200
+}
+
+export type getLibraryCompletionsResponseSuccess = (getLibraryCompletionsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getLibraryCompletionsResponse = (getLibraryCompletionsResponseSuccess)
+
+export const getGetLibraryCompletionsUrl = () => {
+
+
+
+
+  return `/api/library/lsp/complete`
+}
+
+/**
+ * @summary Get C# code completions
+ */
+export const getLibraryCompletions = async (libraryLspRequest: LibraryLspRequest, options?: RequestInit): Promise<getLibraryCompletionsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetLibraryCompletionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(libraryLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getLibraryCompletionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getLibraryCompletionsResponse
+}
+
+
+
+export type getLibraryHoverResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getLibraryHoverResponse204 = {
+  data: void
+  status: 204
+}
+
+export type getLibraryHoverResponseSuccess = (getLibraryHoverResponse200 | getLibraryHoverResponse204) & {
+  headers: Headers;
+};
+;
+
+export type getLibraryHoverResponse = (getLibraryHoverResponseSuccess)
+
+export const getGetLibraryHoverUrl = () => {
+
+
+
+
+  return `/api/library/lsp/hover`
+}
+
+/**
+ * @summary Get symbol hover documentation
+ */
+export const getLibraryHover = async (libraryLspRequest: LibraryLspRequest, options?: RequestInit): Promise<getLibraryHoverResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetLibraryHoverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(libraryLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getLibraryHoverResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getLibraryHoverResponse
+}
+
+
+
+export type getLibraryDiagnosticsResponse200 = {
+  data: LibraryDiagnosticsResponse
+  status: 200
+}
+
+export type getLibraryDiagnosticsResponseSuccess = (getLibraryDiagnosticsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getLibraryDiagnosticsResponse = (getLibraryDiagnosticsResponseSuccess)
+
+export const getGetLibraryDiagnosticsUrl = () => {
+
+
+
+
+  return `/api/library/lsp/diagnostics`
+}
+
+/**
+ * @summary Get compiler diagnostics and semantic tokens
+ */
+export const getLibraryDiagnostics = async (libraryLspRequest: LibraryLspRequest, options?: RequestInit): Promise<getLibraryDiagnosticsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetLibraryDiagnosticsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(libraryLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getLibraryDiagnosticsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getLibraryDiagnosticsResponse
+}
+
+
+
+export type formatLibraryCodeResponse200 = {
+  data: string
+  status: 200
+}
+
+export type formatLibraryCodeResponseSuccess = (formatLibraryCodeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type formatLibraryCodeResponse = (formatLibraryCodeResponseSuccess)
+
+export const getFormatLibraryCodeUrl = () => {
+
+
+
+
+  return `/api/library/lsp/format`
+}
+
+/**
+ * @summary Format C# library code
+ */
+export const formatLibraryCode = async (libraryLspRequest: LibraryLspRequest, options?: RequestInit): Promise<formatLibraryCodeResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getFormatLibraryCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(libraryLspRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: formatLibraryCodeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as formatLibraryCodeResponse
+}
+
+
+
+export type getLibraryQuickActionsResponse200 = {
+  data: LspQuickAction[]
+  status: 200
+}
+
+export type getLibraryQuickActionsResponseSuccess = (getLibraryQuickActionsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getLibraryQuickActionsResponse = (getLibraryQuickActionsResponseSuccess)
+
+export const getGetLibraryQuickActionsUrl = () => {
+
+
+
+
+  return `/api/library/lsp/quick-actions`
+}
+
+/**
+ * @summary Get Roslyn code fixes and refactorings
+ */
+export const getLibraryQuickActions = async (libraryQuickActionRequest: LibraryQuickActionRequest, options?: RequestInit): Promise<getLibraryQuickActionsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getGetLibraryQuickActionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(libraryQuickActionRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getLibraryQuickActionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getLibraryQuickActionsResponse
+}
+
+
+
+export type getKnownEventsResponse200 = {
+  data: string[]
+  status: 200
+}
+
+export type getKnownEventsResponseSuccess = (getKnownEventsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getKnownEventsResponse = (getKnownEventsResponseSuccess)
+
+export const getGetKnownEventsUrl = () => {
+
+
+
+
+  return `/api/events/known`
+}
+
+/**
+ * Returns all registered event bus keys sorted alphabetically, excluding UserLibrary.
+ * @summary List known event keys
+ */
+export const getKnownEvents = async ( options?: RequestInit): Promise<getKnownEventsResponse> => {
+
+  const res = await fetch(getGetKnownEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getKnownEventsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getKnownEventsResponse
+}
+
+
+
+export type invokeManualTriggerResponse200 = {
+  data: InvokeResponse
+  status: 200
+}
+
+export type invokeManualTriggerResponseSuccess = (invokeManualTriggerResponse200) & {
+  headers: Headers;
+};
+;
+
+export type invokeManualTriggerResponse = (invokeManualTriggerResponseSuccess)
+
+export const getInvokeManualTriggerUrl = (params: InvokeManualTriggerParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/events/invoke?${stringifiedParams}` : `/api/events/invoke`
+}
+
+/**
+ * Publishes an app:manual_invoke event onto the event bus.
+ * @summary Dispatch manual trigger
+ */
+export const invokeManualTrigger = async (params: InvokeManualTriggerParams, options?: RequestInit): Promise<invokeManualTriggerResponse> => {
+
+  const res = await fetch(getInvokeManualTriggerUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: invokeManualTriggerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as invokeManualTriggerResponse
+}
+
+
+
+export type listenToEventsResponse200 = {
+  data: string
+  status: 200
+}
+
+export type listenToEventsResponseSuccess = (listenToEventsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listenToEventsResponse = (listenToEventsResponseSuccess)
+
+export const getListenToEventsUrl = (params?: ListenToEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["eventKey"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/events/listen?${stringifiedParams}` : `/api/events/listen`
+}
+
+/**
+ * Opens a Server-Sent Events (text/event-stream) connection streaming matching event bus payloads.
+ * @summary Subscribe to live events (SSE)
+ */
+export const listenToEvents = async (params?: ListenToEventsParams, options?: RequestInit): Promise<listenToEventsResponse> => {
+
+  const res = await fetch(getListenToEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listenToEventsResponse['data'] = body !== null ? body : ''
+  return { data, status: res.status, headers: res.headers } as listenToEventsResponse
+}
+
+
+
+export type saveOAuthConfigResponse200 = {
+  data: string
+  status: 200
+}
+
+export type saveOAuthConfigResponse400 = {
+  data: string
+  status: 400
+}
+
+export type saveOAuthConfigResponseSuccess = (saveOAuthConfigResponse200) & {
+  headers: Headers;
+};
+export type saveOAuthConfigResponseError = (saveOAuthConfigResponse400) & {
+  headers: Headers;
+};
+
+export type saveOAuthConfigResponse = (saveOAuthConfigResponseSuccess | saveOAuthConfigResponseError)
+
+export const getSaveOAuthConfigUrl = () => {
+
+
+
+
+  return `/api/auth/config`
+}
+
+/**
+ * @summary Save or update OAuth client credentials for a platform
+ */
+export const saveOAuthConfig = async (oAuthConfigInput: OAuthConfigInput, options?: RequestInit): Promise<saveOAuthConfigResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getSaveOAuthConfigUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(oAuthConfigInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: saveOAuthConfigResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as saveOAuthConfigResponse
+}
+
+
+
+export type checkOAuthConfigResponse200 = {
+  data: void
+  status: 200
+}
+
+export type checkOAuthConfigResponse400 = {
+  data: string
+  status: 400
+}
+
+export type checkOAuthConfigResponse404 = {
+  data: void
+  status: 404
+}
+
+export type checkOAuthConfigResponseSuccess = (checkOAuthConfigResponse200) & {
+  headers: Headers;
+};
+export type checkOAuthConfigResponseError = (checkOAuthConfigResponse400 | checkOAuthConfigResponse404) & {
+  headers: Headers;
+};
+
+export type checkOAuthConfigResponse = (checkOAuthConfigResponseSuccess | checkOAuthConfigResponseError)
+
+export const getCheckOAuthConfigUrl = (params: CheckOAuthConfigParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/auth/config?${stringifiedParams}` : `/api/auth/config`
+}
+
+/**
+ * @summary Check whether OAuth client credentials are configured for a platform
+ */
+export const checkOAuthConfig = async (params: CheckOAuthConfigParams, options?: RequestInit): Promise<checkOAuthConfigResponse> => {
+
+  const res = await fetch(getCheckOAuthConfigUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: checkOAuthConfigResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as checkOAuthConfigResponse
+}
+
+
+
+export type connectPlatformAuthResponse200 = {
+  data: void
+  status: 200
+}
+
+export type connectPlatformAuthResponse400 = {
+  data: string
+  status: 400
+}
+
+export type connectPlatformAuthResponseSuccess = (connectPlatformAuthResponse200) & {
+  headers: Headers;
+};
+export type connectPlatformAuthResponseError = (connectPlatformAuthResponse400) & {
+  headers: Headers;
+};
+
+export type connectPlatformAuthResponse = (connectPlatformAuthResponseSuccess | connectPlatformAuthResponseError)
+
+export const getConnectPlatformAuthUrl = (params: ConnectPlatformAuthParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/auth/connect?${stringifiedParams}` : `/api/auth/connect`
+}
+
+/**
+ * @summary Initiate OAuth authentication flow for a platform
+ */
+export const connectPlatformAuth = async (params: ConnectPlatformAuthParams, options?: RequestInit): Promise<connectPlatformAuthResponse> => {
+
+  const res = await fetch(getConnectPlatformAuthUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectPlatformAuthResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as connectPlatformAuthResponse
+}
+
+
+
+export type getPlatformProfileResponse200 = {
+  data: UserProfile
+  status: 200
+}
+
+export type getPlatformProfileResponse400 = {
+  data: string
+  status: 400
+}
+
+export type getPlatformProfileResponse404 = {
+  data: void
+  status: 404
+}
+
+export type getPlatformProfileResponseSuccess = (getPlatformProfileResponse200) & {
+  headers: Headers;
+};
+export type getPlatformProfileResponseError = (getPlatformProfileResponse400 | getPlatformProfileResponse404) & {
+  headers: Headers;
+};
+
+export type getPlatformProfileResponse = (getPlatformProfileResponseSuccess | getPlatformProfileResponseError)
+
+export const getGetPlatformProfileUrl = (params: GetPlatformProfileParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/auth/profile?${stringifiedParams}` : `/api/auth/profile`
+}
+
+/**
+ * @summary Fetch the authenticated user or bot profile for a platform
+ */
+export const getPlatformProfile = async (params: GetPlatformProfileParams, options?: RequestInit): Promise<getPlatformProfileResponse> => {
+
+  const res = await fetch(getGetPlatformProfileUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPlatformProfileResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPlatformProfileResponse
+}
+
+
+
+export type getEnvironmentPlatformResponse200 = {
+  data: EnvironmentPlatformResponse
+  status: 200
+}
+
+export type getEnvironmentPlatformResponseSuccess = (getEnvironmentPlatformResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getEnvironmentPlatformResponse = (getEnvironmentPlatformResponseSuccess)
+
+export const getGetEnvironmentPlatformUrl = () => {
+
+
+
+
+  return `/api/environment/platform`
+}
+
+/**
+ * Returns the operating system / runtime platform the YStreamUtils host is running on.
+ * @summary Get current application platform
+ */
+export const getEnvironmentPlatform = async ( options?: RequestInit): Promise<getEnvironmentPlatformResponse> => {
+
+  const res = await fetch(getGetEnvironmentPlatformUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getEnvironmentPlatformResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getEnvironmentPlatformResponse
 }

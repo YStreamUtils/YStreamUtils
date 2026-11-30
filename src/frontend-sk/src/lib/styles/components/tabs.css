@@ -1,0 +1,32 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+[data-tabs] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+[data-tabs] > [role='tablist'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: light-dark(var(--neutral-100), var(--neutral-900-tint));
+  border: 1px solid light-dark(var(--neutral-200), var(--neutral-800-tint));
+  border-radius: var(--space-1_5);
+}
+
+[data-tabs] [role='tab'] {
+  padding: var(--space-1_5) var(--space-3);
+  font-size: 0.8125rem;
+}
+
+[data-tabs] [role='tab'][aria-selected='true'] {
+  color: var(--color-text);
+  background: light-dark(#fff, var(--neutral-800-tint));
+  border-color: light-dark(var(--neutral-200), var(--neutral-700-tint));
+}
+
+[data-tabs] > [role='tabpanel'] {
+  width: 100%;
+}

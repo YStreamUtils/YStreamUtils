@@ -9,12 +9,28 @@ using YStreamUtils.Core.Services.Stream.Metrics;
 namespace YStreamUtils.Core.Services.Stream;
 
 public record struct StreamInfo(string StreamId, Platform Platform);
-public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<StreamMonitorService> logger, IEventBus eventBus)
+
+public class StreamMonitorService : IDisposable
 {
-    
+    private readonly IServiceProvider _serviceProvider;
+    private readonly ILogger<StreamMonitorService> _logger;
+    private readonly IEventBus _eventBus;
+    private readonly CancellationTokenSource _serviceCts = new();
+
     public readonly ConcurrentDictionary<StreamInfo, CancellationTokenSource> ActiveSessions = new();
-    public readonly ConcurrentDictionary<StreamInfo, string> ActiveSessionMetrics = new();
-    
+
+    public StreamMonitorService(
+        IServiceProvider serviceProvider,
+        ILogger<StreamMonitorService> logger,
+        IEventBus eventBus)
+    {
+        _serviceProvider = serviceProvider;
+        _logger = logger;
+        _eventBus = eventBus;
+
+        _ = Task.Run(() => GlobalMetricsLoopAsync(_serviceCts.Token), _serviceCts.Token);
+    }
+
     public void UpdateActiveStreams(List<StreamInfo> currentLiveStreams)
     {
         var incomingStreamIds = currentLiveStreams.ToHashSet();
@@ -36,58 +52,94 @@ public class StreamMonitorService(IServiceProvider serviceProvider, ILogger<Stre
     private void StartMonitoring(StreamInfo streamInfo)
     {
         var cts = new CancellationTokenSource();
-        if (!ActiveSessions.TryAdd(streamInfo, cts)) return;
+        if (!ActiveSessions.TryAdd(streamInfo, cts))
+        {
+            cts.Dispose();
+            return;
+        }
 
-        logger.LogInformation("Starting chat and metrics monitoring for {Platform} stream: {StreamId}", streamInfo.Platform, streamInfo.StreamId);
+        _logger.LogInformation("Starting chat monitoring for {Platform} stream: {StreamId}", streamInfo.Platform, streamInfo.StreamId);
 
-        var chatService = serviceProvider.GetRequiredKeyedService<IChatService>(streamInfo.Platform);
-        
+        var chatService = _serviceProvider.GetRequiredKeyedService<IChatService>(streamInfo.Platform);
+        _ = Task.Run(() => chatService.StartChatStream(streamInfo.StreamId, cts.Token), cts.Token);
 
-        Task.Run(() => chatService.StartChatStream(streamInfo.StreamId, cts.Token), cts.Token);
-        Task.Run(() => StartMetricsLoopAsync(streamInfo, cts.Token), cts.Token);
-
-        eventBus.PublishAsync(EventKey.StreamDiscovered, new StreamDiscoveredEvent(streamInfo), cts.Token);
+        _ = _eventBus.PublishAsync(EventKey.StreamDiscovered, new StreamDiscoveredEvent(streamInfo), cts.Token);
     }
-    
+
     private void StopMonitoring(StreamInfo streamInfo)
     {
         if (!ActiveSessions.TryRemove(streamInfo, out var cts)) return;
-        
-        logger.LogInformation("Stream {StreamId} went offline. Stopping monitoring tasks.", streamInfo.StreamId);
+
+        _logger.LogInformation("Stream {StreamId} went offline. Stopping monitoring tasks.", streamInfo.StreamId);
         cts.Cancel();
         cts.Dispose();
-        
-        eventBus.PublishAsync(EventKey.StreamDiscovered, new StreamRemovedEvent(streamInfo), cts.Token);
+
+        _ = _eventBus.PublishAsync(EventKey.StreamRemoved, new StreamRemovedEvent(streamInfo), CancellationToken.None);
     }
 
-    private async Task StartMetricsLoopAsync(StreamInfo stream, CancellationToken ct)
+    private async Task GlobalMetricsLoopAsync(CancellationToken ct)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
         try
         {
             while (await timer.WaitForNextTickAsync(ct))
             {
-                try
+                if (ActiveSessions.IsEmpty) continue;
+
+                var streamsByPlatform = ActiveSessions.Keys.GroupBy(s => s.Platform);
+
+                foreach (var group in streamsByPlatform)
                 {
-                    await CollectMetricsForStream(stream, ct);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Error fetching metrics for stream {StreamId}", stream.StreamId);
+                    try
+                    {
+                        await CollectBatchedMetricsForPlatformAsync(group.Key, group.Select(s => s.StreamId), ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error fetching batched metrics for platform {Platform}", group.Key);
+                    }
                 }
             }
         }
         catch (OperationCanceledException) { }
     }
 
-    public async Task CollectMetricsForStream(StreamInfo stream, CancellationToken ct = default)
+    public async Task CollectBatchedMetricsForPlatformAsync(
+        Platform platform,
+        IEnumerable<string> streamIds,
+        CancellationToken ct = default)
     {
-        var metricsService = serviceProvider.GetRequiredKeyedService<IMetricsService>(stream.Platform);
+        var metricsService = _serviceProvider.GetRequiredKeyedService<IMetricsService>(platform);
+        var idList = streamIds.ToList();
 
-        var metrics = await metricsService.GetMetrics(stream.StreamId, ct);
-        ActiveSessionMetrics[stream] = metrics.ViewerCount;
-        await eventBus.PublishAsync(EventKey.StreamMetrics, new StreamMetricsEvent(stream.StreamId, metrics.ViewerCount), ct);
+        var batchResults = await metricsService.GetMetricsBatch(idList, ct);
+
+        foreach (var streamId in idList)
+        {
+            if (batchResults.TryGetValue(streamId, out var metrics))
+            {
+                await _eventBus.PublishAsync(
+                    EventKey.StreamMetrics,
+                    new StreamMetricsEvent(streamId, metrics.ViewerCount),
+                    ct);
+            }
+            else
+            {
+                // Stream was omitted by GetMetricsBatch because it went offline/finished
+                StopMonitoring(new StreamInfo(streamId, platform));
+            }
+        }
     }
 
-    
+    public void Dispose()
+    {
+        _serviceCts.Cancel();
+        _serviceCts.Dispose();
+        foreach (var cts in ActiveSessions.Values)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+        ActiveSessions.Clear();
+    }
 }

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using YStreamUtils.Core.Data;
 using YStreamUtils.Core.Models;
+using YStreamUtils.Core.Services.Stream.Finder;
 
 namespace YStreamUtils.Core.Services.Stream;
 

@@ -1,0 +1,83 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+dialog {
+  width: min(90vw, var(--dialog-width, 32rem));
+  max-height: 85dvh;
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+  color: var(--color-text);
+  background: light-dark(var(--neutral-050-tint), var(--neutral-900-tint));
+  border: 1px solid light-dark(var(--neutral-200-tint), var(--neutral-800-tint));
+  border-radius: var(--space-2);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: scale(1);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+  opacity: 0;
+  backdrop-filter: blur(4px);
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+dialog > header {
+  justify-content: space-between;
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  -webkit-app-region: no-drag;
+}
+
+dialog > div {
+  flex: 1;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+dialog > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid light-dark(var(--neutral-200), var(--neutral-800-tint));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      overlay 0.15s allow-discrete,
+      display 0.15s allow-discrete;
+  }
+
+  dialog::backdrop {
+    transition:
+      opacity 0.15s ease,
+      overlay 0.15s allow-discrete,
+      display 0.15s allow-discrete;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

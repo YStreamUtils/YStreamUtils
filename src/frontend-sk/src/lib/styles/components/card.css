@@ -1,0 +1,87 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+article,
+[data-card] {
+  background: var(--_card-bg);
+  border: var(--_card-border);
+  border-radius: var(--space-2);
+  box-shadow: 0 4px 30px rgb(0 0 0 / 3%);
+  backdrop-filter: blur(20px);
+}
+
+article[data-fullwidth],
+[data-card][data-fullwidth] {
+  width: 100%;
+}
+
+article[data-color='surface'],
+[data-card][data-color='surface'] {
+  --_card-bg: light-dark(
+    rgb(245 245 247 / 70%),
+    color-mix(in srgb, var(--neutral-950) 65%, transparent)
+  );
+  --_card-border: 1px solid
+    light-dark(rgb(0 0 0 / 8%), color-mix(in srgb, var(--neutral-800-tint) 40%, transparent));
+  --_card-border-hover-color: light-dark(
+    rgb(0 0 0 / 15%),
+    color-mix(in srgb, var(--color-brand) 40%, transparent)
+  );
+}
+
+article[data-color='error'],
+[data-card][data-color='error'] {
+  --_card-bg: color-mix(in srgb, var(--color-error) 15%, transparent);
+  --_card-border: 1px solid color-mix(in srgb, var(--color-error) 30%, transparent);
+  --_card-border-hover-color: var(--color-error);
+}
+
+article[data-color='transparent'],
+[data-card][data-color='transparent'] {
+  --_card-bg: transparent;
+  --_card-border: 1px solid transparent;
+  --_card-border-hover-color: light-dark(var(--neutral-500-tint), var(--neutral-400-tint));
+}
+
+article[data-color='accent'],
+[data-card][data-color='accent'] {
+  --_card-bg: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  --_card-border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --_card-border-hover-color: var(--color-accent);
+}
+
+article[data-color='success'],
+[data-card][data-color='success'] {
+  --_card-bg: color-mix(in srgb, var(--color-success) 15%, transparent);
+  --_card-border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+  --_card-border-hover-color: var(--color-success);
+}
+
+article[data-color='warning'],
+[data-card][data-color='warning'] {
+  --_card-bg: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  --_card-border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+  --_card-border-hover-color: var(--color-warning);
+}
+
+article[data-color='custom'],
+[data-card][data-color='custom'] {
+  --_card-bg: color-mix(in srgb, var(--color-custom) 15%, transparent);
+  --_card-border: 1px solid color-mix(in srgb, var(--color-custom) 30%, transparent);
+  --_card-border-hover-color: var(--color-custom);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  article,
+  [data-card] {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+}
+
+@media (hover: hover) {
+  article:hover,
+  [data-card]:hover {
+    border-color: var(--_card-border-hover-color, var(--_card-border));
+    box-shadow: 0 4px 30px rgb(0 0 0 / 6%);
+  }
+}

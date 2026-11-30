@@ -1,0 +1,37 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+progress {
+  width: 100%;
+  height: var(--space-2);
+  overflow: hidden;
+  appearance: none;
+  background: light-dark(var(--neutral-200), var(--neutral-800-tint));
+  border: none;
+  border-radius: 999px;
+}
+
+progress::-webkit-progress-bar {
+  background: light-dark(var(--neutral-200), var(--neutral-800-tint));
+  border-radius: 999px;
+}
+
+progress::-webkit-progress-value {
+  background: var(--_progress-color, var(--color-brand));
+  border-radius: 999px;
+}
+
+progress::-moz-progress-bar {
+  background: var(--_progress-color, var(--color-brand));
+  border-radius: 999px;
+}
+
+progress[data-color='success'] {
+  --_progress-color: var(--color-success);
+}
+
+progress[data-color='warning'] {
+  --_progress-color: var(--color-warning);
+}
+
+progress[data-color='error'] {
+  --_progress-color: var(--color-error);
+}

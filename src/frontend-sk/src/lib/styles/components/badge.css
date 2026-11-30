@@ -1,0 +1,44 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+mark {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-0_5) var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--_badge-color, var(--color-text));
+  background: var(--_badge-bg, light-dark(var(--neutral-200), var(--neutral-800-tint)));
+  border: 1px solid var(--_badge-border, transparent);
+  border-radius: var(--space-1);
+}
+
+mark[data-color='accent'] {
+  --_badge-bg: color-mix(in srgb, var(--color-brand) 15%, transparent);
+  --_badge-border: color-mix(in srgb, var(--color-brand) 30%, transparent);
+  --_badge-color: var(--color-brand);
+}
+
+mark[data-color='success'] {
+  --_badge-bg: color-mix(in srgb, var(--color-success) 15%, transparent);
+  --_badge-border: color-mix(in srgb, var(--color-success) 30%, transparent);
+  --_badge-color: var(--color-success);
+}
+
+mark[data-color='warning'] {
+  --_badge-bg: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  --_badge-border: color-mix(in srgb, var(--color-warning) 30%, transparent);
+  --_badge-color: var(--color-warning);
+}
+
+mark[data-color='error'] {
+  --_badge-bg: color-mix(in srgb, var(--color-error) 15%, transparent);
+  --_badge-border: color-mix(in srgb, var(--color-error) 30%, transparent);
+  --_badge-color: var(--color-error);
+}
+
+mark[data-color='custom'] {
+  --_badge-bg: color-mix(in srgb, var(--color-custom) 15%, transparent);
+  --_badge-border: color-mix(in srgb, var(--color-custom) 30%, transparent);
+  --_badge-color: var(--color-custom);
+}

@@ -1,6 +1,5 @@
 import { getContext, onDestroy, setContext } from 'svelte';
 import { EventKey } from '$lib/api';
-import { SvelteMap } from 'svelte/reactivity';
 
 export class GlobalEventStreamWrapper {
 	#eventSource: EventSource;
@@ -17,7 +16,9 @@ export class GlobalEventStreamWrapper {
 				console.log('[EventBus Stream] Severing client connection line safely.');
 				this.#eventSource.close();
 			});
-		} catch {}
+		} catch {
+			// Ignore when constructed outside a component lifecycle
+		}
 	}
 
 	on<T>(targetKey: EventKey, callback: (envelope: T) => void): () => void {
@@ -39,7 +40,7 @@ export class GlobalEventStreamWrapper {
 		try {
 			onDestroy(unsubscribe);
 		} catch {
-
+			// Ignore when subscribed outside a component lifecycle
 		}
 
 		return unsubscribe;
@@ -60,16 +61,3 @@ export function setEventStreamState(): GlobalEventStreamWrapper {
 export function getEventStreamState(): GlobalEventStreamWrapper {
 	return getContext(EVENT_STREAM_KEY) as GlobalEventStreamWrapper;
 }
-
-export const EventDisplayNames: Record<EventKey, string> = {
-	[EventKey["app:manual"]]: 'Manual Invoke',
-	[EventKey["stream:chat_message"]]: 'Chat Message (all)',
-	[EventKey["stream:youtube:superchat"]]: 'YouTube SuperChat',
-	[EventKey["app:log"]]: 'Application Logs',
-	[EventKey["stream:discovered"]]: 'Stream Discovered',
-	[EventKey["stream:removed"]]: 'Stream Removed',
-	[EventKey["stream:metrics"]]: 'Stream Metrics',
-	[EventKey["app:all"]]: 'All',
-}
-
-

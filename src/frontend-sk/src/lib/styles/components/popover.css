@@ -1,0 +1,60 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+[popovertarget] {
+  anchor-name: var(--anchor-id);
+}
+
+[popover] {
+  position: absolute;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  z-index: 60;
+  width: var(--drop-width, auto);
+  padding: var(--space-1);
+  margin-top: var(--space-1_5);
+  position-anchor: var(--anchor-id);
+  background-color: light-dark(var(--neutral-050-tint), var(--neutral-900-tint));
+  border: 1px solid light-dark(var(--neutral-200-tint), var(--neutral-800-tint));
+  border-radius: var(--space-1_5);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  opacity: var(--_panel-opacity, 1);
+  transform: scale(var(--_panel-scale, 1));
+}
+
+[popover] > * {
+  border-radius: 0;
+}
+
+[popover] > *:first-child {
+  border-start-start-radius: var(--space-1);
+  border-start-end-radius: var(--space-1);
+}
+
+[popover] > *:last-child {
+  border-end-start-radius: var(--space-1);
+  border-end-end-radius: var(--space-1);
+}
+
+[popover]:popover-open {
+  --_panel-opacity: 1;
+  --_panel-scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover] {
+    --_panel-opacity: 0;
+    --_panel-scale: 0.97;
+
+    transition:
+      opacity 0.12s ease,
+      transform 0.12s cubic-bezier(0.4, 0, 0.2, 1),
+      display 0.12s allow-discrete;
+  }
+
+  @starting-style {
+    [popover]:popover-open {
+      --_panel-opacity: 0;
+      --_panel-scale: 0.97;
+    }
+  }
+}

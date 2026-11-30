@@ -66,4 +66,7 @@ public static class Consts
             .WithReferences(baseReferences)
             .WithImports(globalImports);
     });
+
+    public static readonly Type ScriptWrapperType = typeof(ScriptContext<>);
+    public static Type CreateScriptWrapperType(Type context) => ScriptWrapperType.MakeGenericType(context);
 }

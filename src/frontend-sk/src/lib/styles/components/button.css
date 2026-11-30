@@ -1,0 +1,265 @@
+/* stylelint-disable defensive-css/require-pure-selectors */
+button,
+a[data-color],
+a[data-variant] {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: var(--space-2_5) var(--space-4);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--_btn-color, var(--color-text));
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--_btn-bg, transparent);
+  border: 1px solid var(--_btn-border, transparent);
+  border-radius: var(--space-1_5);
+}
+
+button[data-fullwidth],
+a[data-fullwidth] {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+button[data-align='left'],
+a[data-align='left'] {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+button[data-align='center'],
+a[data-align='center'] {
+  justify-content: center;
+  text-align: center;
+}
+
+button[data-align='right'],
+a[data-align='right'] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+button > span:first-child,
+a[data-color] > span:first-child {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  color: var(--_icon-color, inherit);
+}
+
+button > div,
+a[data-color] > div {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  overflow: hidden;
+}
+
+[data-align='left'] > span + div {
+  margin-left: var(--space-2_5);
+}
+
+[data-align='center'] > span + div {
+  margin-left: var(--space-2);
+}
+
+button[data-color='surface'],
+a[data-color='surface'] {
+  --_btn-bg: color-mix(
+    in srgb,
+    light-dark(var(--neutral-100), var(--neutral-800-tint)) 30%,
+    transparent
+  );
+  --_btn-border: color-mix(
+    in srgb,
+    light-dark(var(--neutral-200), var(--neutral-700-tint)) 45%,
+    transparent
+  );
+  --_icon-color: light-dark(var(--neutral-500), var(--neutral-400-tint));
+}
+
+button[data-color='transparent'],
+a[data-color='transparent'] {
+  --_btn-bg: transparent;
+  --_btn-border: transparent;
+  --_icon-color: light-dark(var(--neutral-500-tint), var(--neutral-400-tint));
+}
+
+button[data-color='accent'],
+a[data-color='accent'] {
+  --_btn-bg: color-mix(in srgb, var(--color-brand) 15%, transparent);
+  --_btn-border: color-mix(in srgb, var(--color-brand) 30%, transparent);
+  --_btn-color: var(--color-brand);
+}
+
+button[data-color='success'],
+a[data-color='success'] {
+  --_btn-bg: color-mix(in srgb, var(--color-success) 15%, transparent);
+  --_btn-border: color-mix(in srgb, var(--color-success) 30%, transparent);
+  --_btn-color: var(--color-success);
+}
+
+button[data-color='warning'],
+a[data-color='warning'] {
+  --_btn-bg: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  --_btn-border: color-mix(in srgb, var(--color-warning) 30%, transparent);
+  --_btn-color: var(--color-warning);
+}
+
+button[data-color='error'],
+a[data-color='error'] {
+  --_btn-bg: color-mix(in srgb, var(--color-error) 15%, transparent);
+  --_btn-border: color-mix(in srgb, var(--color-error) 30%, transparent);
+  --_btn-color: var(--color-error);
+}
+
+button[data-color='custom'],
+a[data-color='custom'] {
+  --_btn-bg: color-mix(in srgb, var(--color-custom) 15%, transparent);
+  --_btn-border: color-mix(in srgb, var(--color-custom) 30%, transparent);
+  --_btn-color: var(--color-custom);
+}
+
+button[aria-pressed='true'],
+a[data-color][aria-pressed='true'] {
+  --_btn-bg: var(--_active-bg);
+  --_btn-border: var(--_active-border, transparent);
+  --_btn-color: var(--_active-color, white);
+}
+
+button[data-color='surface'][aria-pressed='true'],
+a[data-color='surface'][aria-pressed='true'] {
+  --_active-bg: light-dark(
+    rgb(255 255 255 / 40%),
+    color-mix(in srgb, var(--neutral-950) 40%, transparent)
+  );
+  --_active-border: var(--color-brand);
+  --_active-color: var(--color-text);
+  --_icon-color: var(--color-brand);
+}
+
+button[data-color='transparent'][aria-pressed='true'],
+a[data-color='transparent'][aria-pressed='true'] {
+  --_active-bg: light-dark(var(--neutral-100), var(--neutral-800-tint));
+  --_active-border: light-dark(var(--neutral-200-tint), var(--neutral-700-tint));
+  --_active-color: var(--color-text);
+  --_icon-color: var(--color-brand);
+}
+
+button[data-color='accent'][aria-pressed='true'],
+a[data-color='accent'][aria-pressed='true'] {
+  --_active-bg: var(--color-brand);
+}
+
+button[data-color='success'][aria-pressed='true'],
+a[data-color='success'][aria-pressed='true'] {
+  --_active-bg: var(--color-success);
+}
+
+button[data-color='warning'][aria-pressed='true'],
+a[data-color='warning'][aria-pressed='true'] {
+  --_active-bg: var(--color-warning);
+}
+
+button[data-color='error'][aria-pressed='true'],
+a[data-color='error'][aria-pressed='true'] {
+  --_active-bg: var(--color-error);
+}
+
+button:active,
+a[data-color]:active {
+  --_btn-bg: var(--_click-bg);
+}
+
+button[data-color='surface']:active,
+button[data-color='transparent']:active,
+a[data-color='surface']:active,
+a[data-color='transparent']:active {
+  --_click-bg: light-dark(var(--neutral-300-tint), var(--neutral-700-tint));
+}
+
+button[data-variant='outline'],
+a[data-variant='outline'] {
+  --_btn-bg: transparent;
+}
+
+button[data-variant='glass'],
+a[data-variant='glass'] {
+  backdrop-filter: blur(10px);
+}
+
+@media (hover: hover) {
+  button:hover,
+  a[data-color]:hover {
+    --_btn-bg: var(--_hover-bg);
+  }
+
+  button[data-color='surface']:hover,
+  button[data-color='transparent']:hover,
+  a[data-color='surface']:hover,
+  a[data-color='transparent']:hover {
+    --_hover-bg: light-dark(var(--neutral-200-tint), var(--neutral-700-tint));
+    --_icon-color: var(--color-brand);
+  }
+
+  button[data-color='accent']:hover,
+  a[data-color='accent']:hover {
+    --_hover-bg: color-mix(in srgb, var(--color-brand) 25%, transparent);
+  }
+
+  button[data-color='success']:hover,
+  a[data-color='success']:hover {
+    --_hover-bg: color-mix(in srgb, var(--color-success) 25%, transparent);
+  }
+
+  button[data-color='warning']:hover,
+  a[data-color='warning']:hover {
+    --_hover-bg: color-mix(in srgb, var(--color-warning) 25%, transparent);
+  }
+
+  button[data-color='error']:hover,
+  a[data-color='error']:hover {
+    --_hover-bg: color-mix(in srgb, var(--color-error) 25%, transparent);
+  }
+
+  button:where([aria-pressed='true']):hover,
+  a:where([data-color]):where([aria-pressed='true']):hover {
+    --_btn-bg: var(--_active-hover-bg);
+  }
+
+  button:where([data-color='surface'], [data-color='transparent']):where(
+    [aria-pressed='true']
+  ):hover,
+    a:where([data-color='surface'], [data-color='transparent']):where([aria-pressed='true']):hover {
+    --_active-hover-bg: light-dark(
+      color-mix(in srgb, var(--neutral-200-tint) 55%, transparent),
+      color-mix(in srgb, var(--neutral-950-tint) 55%, transparent)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a[data-color],
+  a[data-variant] {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  button:active,
+  a[data-color]:active {
+    transform: scale(0.98);
+  }
+
+  button > span:first-child,
+  a[data-color] > span:first-child {
+    transition: color 0.15s ease;
+  }
+}
